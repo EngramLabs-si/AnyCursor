@@ -33,7 +33,7 @@ const DIST_DIR = path.join(ROOT, 'dist');
 const NODE_VERSION = process.env.ANY_CURSOR_NODE_VERSION || '24.22.2';
 const NFPM_VERSION = process.env.NFPM_VERSION || '2.48.0';
 const MAINTAINER = process.env.ANY_CURSOR_MAINTAINER
-  || 'Engram Labs <dev_docnt@proton.me>';
+  || 'Engram Labs <packages@engramlabs.si>';
 const HOMEPAGE = process.env.ANY_CURSOR_HOMEPAGE
   || 'https://github.com/EngramLabs-si/AnyCursor';
 
