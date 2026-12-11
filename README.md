@@ -67,7 +67,7 @@ It is built for people who want their own models in Cursor without opening a sec
 ### Install
 
 ```powershell
-git clone https://github.com/Engram-Labs-Inc/AnyCursor.git
+git clone https://github.com/EngramLabs-si/AnyCursor.git
 cd AnyCursor
 npm run install:windows
 ```
