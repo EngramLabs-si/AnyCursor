@@ -332,7 +332,11 @@ $sourceFile = Join-Path $OutDir 'AnyCursorLauncher.cs'
 $exe = Join-Path $OutDir 'AnyCursor Gateway.exe'
 Set-Content -Path $sourceFile -Value $source -Encoding UTF8
 
-& $csc /nologo /target:winexe /optimize+ "/out:$exe" $sourceFile
+# Task Manager, Explorer and the taskbar take the launcher icon from the EXE.
+$icon = Join-Path (Split-Path $PSScriptRoot -Parent) 'assets\anycursor.ico'
+$cscArgs = @('/nologo', '/target:winexe', '/optimize+', "/out:$exe")
+if (Test-Path $icon) { $cscArgs += "/win32icon:$icon" }
+& $csc @cscArgs $sourceFile
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $exe)) {
   throw "launcher compilation failed"
 }
