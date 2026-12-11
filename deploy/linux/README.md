@@ -15,10 +15,10 @@ passed.
 
 AnyCursor 0.6.0 ships the gateway as a native Linux service. This package is the
 **server** side: it runs the gateway under systemd and can be reached from
-Cursor on another machine over a private network, SSH tunnel or TLS proxy.
+Grok Build on another machine over a private network, SSH tunnel or TLS proxy.
 
-Linux desktop integration for Cursor itself is planned for **0.6.1**. The
-existing Windows client instructions still apply to Cursor on Windows.
+Linux desktop integration for Grok Build itself is planned for **0.6.1**. The
+existing Windows client instructions still apply to Grok Build on Windows.
 
 ## Supported distributions
 
@@ -88,7 +88,7 @@ Then edit `/etc/anycursor/config.json` for the bind address, port, providers and
 models. Keep provider keys in the environment file, not in the JSON.
 
 For local-only use, leave the token empty and keep `gateway.host` at
-`127.0.0.1`. Cursor and the dashboard run on the same machine.
+`127.0.0.1`. Grok Build and the dashboard run on the same machine.
 
 For remote use, set a token **and** a reachable address:
 
@@ -111,10 +111,10 @@ That is deliberate: private networks are not automatically trusted.
 
 Supported remote paths:
 
-1. **Tailscale / private network** — bind to the private IP; Cursor reaches it
+1. **Tailscale / private network** — bind to the private IP; Grok Build reaches it
    over WireGuard.
 2. **SSH tunnel** — keep the service on loopback and forward the port.
-3. **Caddy + TLS** — terminate TLS in front of the dashboard. Cursor should
+3. **Caddy + TLS** — terminate TLS in front of the dashboard. Grok Build should
    still use Tailscale or SSH, because it cannot send basic-auth credentials.
 
 ## Service
@@ -192,7 +192,7 @@ Do not disable SELinux to work around a labeling issue.
 - A public bind requires `gateway.accessToken`; `allowInsecureRemote: true` is
   an explicit override and is not recommended.
 - Provider keys are encrypted at rest with the host key.
-- Telemetry from Cursor is blocked by default (`privacy.blockTelemetry`).
+- Telemetry from Grok Build is blocked by default (`privacy.blockTelemetry`).
 - The package opens no firewall ports.
 - Keep the host key out of backups that are stored on the same host.
 

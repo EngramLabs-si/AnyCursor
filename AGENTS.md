@@ -1,6 +1,6 @@
 # Agent instructions — AnyCursor
 
-AnyCursor is a self-hosted model gateway and Cursor extension. The current
+AnyCursor is a self-hosted model gateway and Grok Build (formerly Cursor) extension. The current
 release line is **0.6.0**, which adds Linux server packages on top of the
 Windows 0.5.x behaviour.
 

@@ -41,7 +41,7 @@
         },
         "publicUrl": {
           "type": "string",
-          "description": "Externally reachable base URL, for example https://anycursor.example.com. Used for Cursor routing and the dashboard."
+          "description": "Externally reachable base URL, for example https://anycursor.example.com. Used for Grok Build routing and the dashboard."
         },
         "accessToken": {
           "type": "string",
@@ -92,12 +92,12 @@
         "supervise": {
           "type": "boolean",
           "default": true,
-          "description": "Start and supervise a local gateway. Set false when Cursor points at a remote gateway."
+          "description": "Start and supervise a local gateway. Set false when Grok Build points at a remote gateway."
         },
         "modelIdPrefix": {
           "type": "string",
           "default": "claude-anycursor",
-          "description": "Prefix for generated Cursor model ids. Keep it out of Cursor BYOK classification; set empty for the legacy anycursor/ namespace."
+          "description": "Prefix for generated Grok Build model ids. Keep it out of Grok Build BYOK classification; set empty for the legacy anycursor/ namespace."
         },
         "patchShortcuts": {
           "type": "boolean",
@@ -140,7 +140,7 @@
         "blockTelemetry": {
           "type": "boolean",
           "default": true,
-          "description": "Refuse to forward Cursor analytics, metrics, traces and log uploads. Inference, catalog, auth and dashboard calls are never blocked. Blocked requests receive an empty success response and are logged by path only."
+          "description": "Refuse to forward Grok Build analytics, metrics, traces and log uploads. Inference, catalog, auth and dashboard calls are never blocked. Blocked requests receive an empty success response and are logged by path only."
         }
       }
     },
@@ -301,7 +301,7 @@
           },
           "cursorId": {
             "type": "string",
-            "description": "Exact Cursor model id. Use a non-BYOK prefix such as claude-anycursor- to keep Cursor on the local loop."
+            "description": "Exact Grok Build model id. Use a non-BYOK prefix such as claude-anycursor- to keep Grok Build on the local loop."
           },
           "displayName": {
             "type": "string",

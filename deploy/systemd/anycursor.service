@@ -1,6 +1,6 @@
 [Unit]
 Description=AnyCursor gateway
-Documentation=https://github.com/Engram-Labs-Inc/AnyCursor
+Documentation=https://github.com/EngramLabs-si/AnyCursor
 After=network-online.target
 Wants=network-online.target
 

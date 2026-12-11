@@ -35,7 +35,7 @@ const NFPM_VERSION = process.env.NFPM_VERSION || '2.48.0';
 const MAINTAINER = process.env.ANY_CURSOR_MAINTAINER
   || 'Engram Labs Inc. <dev_docnt@proton.me>';
 const HOMEPAGE = process.env.ANY_CURSOR_HOMEPAGE
-  || 'https://github.com/Engram-Labs-Inc/AnyCursor';
+  || 'https://github.com/EngramLabs-si/AnyCursor';
 
 function arg(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

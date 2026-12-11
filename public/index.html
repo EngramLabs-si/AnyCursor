@@ -651,9 +651,9 @@
 
   const TYPES = ['openai-compatible', 'anthropic', 'google', 'azure-openai', 'bedrock'];
   const TITLES = {
-    overview: ['Home', 'Status of the gateway and what Cursor can see.'],
+    overview: ['Home', 'Status of the gateway and what Grok Build can see.'],
     providers: ['Providers', 'Endpoints and credentials used to reach your models.'],
-    models: ['Models', 'Every model Cursor can pick, and where its requests go.'],
+    models: ['Models', 'Every model Grok Build can pick, and where its requests go.'],
     gateway: ['Gateway', 'Listener, upstream and fallback behaviour.'],
     access: ['Access', 'Scoped tokens, roles and the owner boundary.'],
     raw: ['Raw JSON', 'Edit the configuration file directly.'],
@@ -1081,8 +1081,8 @@
   }
   function liveSelectionMarkup(m) {
     const sel = selectionFor(m);
-    if (!sel) return `<div class="k">In Cursor</div><div class="v muted">Waiting for a request</div>`;
-    return `<div class="k">In Cursor</div><div class="v">${esc(selectionLabel(sel, m))}<br><span class="muted">seen ${esc(ago(sel.at))}</span></div>
+    if (!sel) return `<div class="k">In Grok Build</div><div class="v muted">Waiting for a request</div>`;
+    return `<div class="k">In Grok Build</div><div class="v">${esc(selectionLabel(sel, m))}<br><span class="muted">seen ${esc(ago(sel.at))}</span></div>
       <button class="meta-copy" onclick="applySelection()">Use as default</button>`;
   }
   function applySelection() {
@@ -1097,7 +1097,7 @@
     if (sel.fast) m.fast = true;
     markDirty();
     renderBody();
-    toast('Cursor\'s current selection is now the config default.', 'good', 'Default updated');
+    toast('Grok Build\'s current selection is now the config default.', 'good', 'Default updated');
   }
   function applyLiveSelection() {
     const el = document.getElementById('live-sel');
@@ -1163,7 +1163,7 @@
     const total = u.total.requests || 0;
     if (!total) {
       return `<div class="panel usage-panel"><div class="panel-head"><h2>Usage</h2></div>
-        <div class="panel-body"><div class="usage-empty">No requests yet.<br>Send one from Cursor and it shows up here.</div></div></div>`;
+        <div class="panel-body"><div class="usage-empty">No requests yet.<br>Send one from Grok Build and it shows up here.</div></div></div>`;
     }
     const C = 2 * Math.PI * 54;
     const BOX = 208;
@@ -1224,7 +1224,7 @@
     const warnings = [...((META && META.warnings) || [])];
     if (s.clientAlert && s.clientAlert.message) {
       const pid = s.clientAlert.pid ? ` (pid ${s.clientAlert.pid})` : '';
-      warnings.unshift(`Cursor is running without the AnyCursor backend${pid}. Restart Cursor after the shortcuts are repaired.`);
+      warnings.unshift(`Grok Build is running without the AnyCursor backend${pid}. Restart Grok Build after the shortcuts are repaired.`);
     }
     const primary = providers[0];
     const routed = primary ? models.filter((m) => m.provider === primary).length : 0;
@@ -1235,7 +1235,7 @@
       <div class="stat"><div class="k">Uptime</div><div class="v" data-uptime>${fmtUptime(uptimeNow())}</div><div class="f">${s.routing && s.routing.nativePassthrough ? 'native passthrough on' : 'passthrough off'}</div></div>
       <div class="flow-wrap">
         <div class="flow">
-          <div class="node"><div class="k">Editor</div><div class="v">Cursor</div></div>
+          <div class="node"><div class="k">Editor</div><div class="v">Grok Build</div></div>
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
           <div class="node hot"><div class="k">Gateway</div><div class="v mono">${esc((s.gateway && (s.gateway.publicUrl || `${s.gateway.host}:${s.gateway.port}`)) || 'not running')}</div></div>
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
@@ -1285,11 +1285,11 @@
         <div class="onboard">
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3 3 0 0 0 3-3V8.2"/></svg></div>
           <h2>Nothing routed yet</h2>
-          <p>AnyCursor sits between Cursor and your provider. Add a provider with your endpoint and key, then add the models you want to see in Cursor's picker.</p>
+          <p>AnyCursor sits between Grok Build and your provider. Add a provider with your endpoint and key, then add the models you want to see in Grok Build's picker.</p>
           <div class="steps">
             <span class="step"><b>1</b> Add a provider</span>
             <span class="step"><b>2</b> Add a model</span>
-            <span class="step"><b>3</b> Pick it in Cursor</span>
+            <span class="step"><b>3</b> Pick it in Grok Build</span>
           </div>
           <div style="margin-top:20px"><button class="pill primary" onclick="addProvider()">Add your first provider</button></div>
         </div>`;
@@ -1302,7 +1302,7 @@
           <div class="table-title"><h2>Models</h2><span class="count">${models.length}</span><span class="spacer"></span><button class="link" onclick="go('models')">Open models</button></div>
           <table class="table">
             <thead><tr><th style="width:220px">Model</th><th class="hide-sm" style="width:150px">Provider</th><th class="hide-sm">Capabilities</th><th class="hide-sm num" style="width:90px">Context</th><th style="width:110px">Status</th><th style="width:34px"></th></tr></thead>
-            <tbody>${modelRows || '<tr><td colspan="6"><div class="empty"><strong>No models yet</strong>Your provider is ready — add a model to expose it in Cursor&#39;s picker.<div style="margin-top:14px"><button class="pill" onclick="addModel()">+ Add model</button></div></div></td></tr>'}</tbody>
+            <tbody>${modelRows || '<tr><td colspan="6"><div class="empty"><strong>No models yet</strong>Your provider is ready — add a model to expose it in Grok Build&#39;s picker.<div style="margin-top:14px"><button class="pill" onclick="addModel()">+ Add model</button></div></div></td></tr>'}</tbody>
           </table>
           <div class="table-title"><h2>Providers</h2><span class="count">${providers.length}</span><span class="spacer"></span><button class="link" onclick="go('providers')">Open providers</button></div>
           <table class="table">
@@ -1638,7 +1638,7 @@
     if (!el) return;
     const count = discoveredModels().length;
     el.hidden = !count;
-    el.title = count ? `${count} model id${count === 1 ? '' : 's'} seen in Cursor, not configured` : '';
+    el.title = count ? `${count} model id${count === 1 ? '' : 's'} seen in Grok Build, not configured` : '';
   }
   function discoveredPanel() {
     const items = discoveredModels();
@@ -1650,7 +1650,7 @@
         <button class="btn ghost" onclick="dismissDiscovered('${attr(entry.id)}')">Dismiss</button>
       </div>`).join('');
     return `<div class="discover">
-      <h3>Seen in Cursor</h3>
+      <h3>Seen in Grok Build</h3>
       <p>These model ids were requested through the gateway but are not configured here. Add one to route it through your provider — limits and capabilities are filled in for you.</p>
       ${rows}
     </div>`;
@@ -1789,7 +1789,7 @@
     markDirty();
     renderBody();
     await saveConfig();
-    toast('Low / Medium / High are advertised to Cursor now, so the model gets a picker entry. Remove them if your provider rejects reasoning_effort.', 'good', 'Effort levels added');
+    toast('Low / Medium / High are advertised to Grok Build now, so the model gets a picker entry. Remove them if your provider rejects reasoning_effort.', 'good', 'Effort levels added');
   }
 
   async function lookupModel(index) {
@@ -1836,7 +1836,7 @@
 
     const form = `<div class="panel"><div class="panel-body">
       <div class="section">
-        <div class="section-title"><h3>Identity</h3><p>How the model appears in Cursor's picker.</p></div>
+        <div class="section-title"><h3>Identity</h3><p>How the model appears in Grok Build's picker.</p></div>
         ${row('Display name', 'Shown in the model picker.', textInput(m.displayName || '', `setModel(${index}, 'displayName', this.value)`))}
         ${row('Model id', 'Internal slug for this entry.', textInput(m.id || '', `setModel(${index}, 'id', this.value)`, { placeholder: 'deepseek-v4.1-flash' }))}
         ${row('Short name', 'Compact label used in tight UI.', textInput(m.shortName || '', `setModel(${index}, 'shortName', this.value)`))}
@@ -1853,11 +1853,11 @@
         ${row('Legacy ids', 'Older ids that still resolve here.', textInput((m.legacyIds || []).join(', '), `setLegacyIds(${index}, this.value)`, { placeholder: 'old-id, another-id' }))}
       </div>
       <div class="section">
-        <div class="section-title"><h3>Limits</h3><p>Advertised to Cursor so it budgets the conversation.</p></div>
+        <div class="section-title"><h3>Limits</h3><p>Advertised to Grok Build so it budgets the conversation.</p></div>
         ${lookup[index] && lookup[index].state === 'ok'
           ? '<div class="lookup-note" style="padding:0 0 10px">Values from models.dev. If your endpoint allows a larger window, add it under Context sizes.</div>'
           : ''}
-        ${row('Context window', 'What Cursor budgets by default.', contextControl(m, index))}
+        ${row('Context window', 'What Grok Build budgets by default.', contextControl(m, index))}
         ${row('Context sizes', 'Also offered in the picker.', `<div class="chips" onclick="this.querySelector('input').focus()">
           ${(m.contextOptions || []).map((o, i) => `<span class="chip-item" title="${attr(Number(o.value).toLocaleString())} tokens"><b>${esc(o.label || fmtTokens(o.value))}</b><button type="button" title="Remove" onclick="event.stopPropagation();removeContext(${index}, ${i})">×</button></span>`).join('')}
           <input class="chip-input" id="ctx-input-${index}" placeholder="${(m.contextOptions || []).length ? 'Add size…' : '1m:1000000'}" onkeydown="if(event.key==='Enter'){event.preventDefault();addContext(${index}, this)}">
@@ -1868,7 +1868,7 @@
         <div class="section-title"><h3>Reasoning</h3><p>Optional effort tiers exposed in the picker.</p></div>
         ${(m.capabilities && m.capabilities.reasoning && !(effort && effort.tiers.length))
           ? `<div class="lookup-note" style="padding:0 0 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-               <span>This model exposes reasoning as an on/off toggle. Cursor only shows a picker — and lets you change the model's options — when effort levels are advertised.</span>
+               <span>This model exposes reasoning as an on/off toggle. Grok Build only shows a picker — and lets you change the model's options — when effort levels are advertised.</span>
                <button class="btn" onclick="addDefaultTiers(${index})">Add effort levels</button>
              </div>`
           : ''}
@@ -1882,7 +1882,7 @@
         ${row('Request field', 'Body field carrying the effort value.', textInput(effort ? effort.requestField || '' : '', `setEffortField(${index}, this.value)`, { placeholder: 'reasoning_effort' }))}
       </div>
       <div class="section">
-        <div class="section-title"><h3>Capabilities</h3><p>Cursor hides features the model cannot handle.</p></div>
+        <div class="section-title"><h3>Capabilities</h3><p>Grok Build hides features the model cannot handle.</p></div>
         ${row('Supported', '', `<div class="checks">
           ${check('Tools', caps.tools, `setCapability(${index}, 'tools', this.checked)`)}
           ${check('Vision', caps.vision, `setCapability(${index}, 'vision', this.checked)`)}
@@ -1899,7 +1899,7 @@
 
     const meta = `<div class="meta">
       <div class="meta-item" id="live-sel">${liveSelectionMarkup(m)}</div>
-      <div class="meta-item"><div class="k">Cursor id</div><div class="v mono">${esc(effectiveCursorId(m) || '—')}</div>${effectiveCursorId(m) ? `<button class="meta-copy" data-copy="${attr(effectiveCursorId(m))}" onclick="copyText(this)">Copy id</button>` : ''}</div>
+      <div class="meta-item"><div class="k">Grok Build id</div><div class="v mono">${esc(effectiveCursorId(m) || '—')}</div>${effectiveCursorId(m) ? `<button class="meta-copy" data-copy="${attr(effectiveCursorId(m))}" onclick="copyText(this)">Copy id</button>` : ''}</div>
       <div class="meta-item"><div class="k">Provider</div><div class="v">${esc(m.provider || '—')}</div></div>
       <div class="meta-item"><div class="k">Context</div><div class="v">${m.contextWindow ? fmtTokens(m.contextWindow) + ' default' : '—'}${(m.contextOptions && m.contextOptions.length && contextLabel(m) !== fmtTokens(m.contextWindow)) ? `<br><span class="muted">${contextLabel(m)} available</span>` : ''}</div></div>
       <div class="meta-item"><div class="k">Status</div><div class="v"><span class="status"><span class="dot ${m.enabled === false ? 'warn' : 'ok'}"></span>${m.enabled === false ? 'Disabled' : 'Enabled'}</span></div></div>
@@ -1927,8 +1927,8 @@
       <div class="section">
         <div class="section-title"><h3>Listener</h3><p>Host and port changes need a gateway restart.</p></div>
         ${row('Host', 'Loopback only is recommended.', textInput(g.host || '127.0.0.1', `setNested('gateway', 'host', this.value)`))}
-        ${row('Port', 'AnyCursor listens here for Cursor.', `<input type="number" value="${g.port ?? ''}" oninput="setNested('gateway', 'port', this.value)">`)}
-        ${row('Upstream', 'Cursor backend, used for native passthrough.', textInput(g.upstream || '', `setNested('gateway', 'upstream', this.value)`, { placeholder: 'https://api2.cursor.sh' }))}
+        ${row('Port', 'AnyCursor listens here for Grok Build.', `<input type="number" value="${g.port ?? ''}" oninput="setNested('gateway', 'port', this.value)">`)}
+        ${row('Upstream', 'Grok Build backend, used for native passthrough.', textInput(g.upstream || '', `setNested('gateway', 'upstream', this.value)`, { placeholder: 'https://api2.cursor.sh' }))}
         ${row('Data directory', 'Sessions, logs and backups.', textInput(g.dataDir || '', `setNested('gateway', 'dataDir', this.value)`, { placeholder: '%LOCALAPPDATA%\\AnyCursor' }))}
       </div>
     </div></div>`;
@@ -1936,7 +1936,7 @@
     const routing = `<div class="panel"><div class="panel-body">
       <div class="section">
         <div class="section-title"><h3>Routing</h3><p>What happens to models AnyCursor does not know about.</p></div>
-        ${row('Native passthrough', 'Forward unknown models to Cursor untouched.', check('Enabled', r.nativePassthrough !== false, `setNested('routing', 'nativePassthrough', this.checked)`))}
+        ${row('Native passthrough', 'Forward unknown models to Grok Build untouched.', check('Enabled', r.nativePassthrough !== false, `setNested('routing', 'nativePassthrough', this.checked)`))}
         ${row('Unknown model', 'Fallback when passthrough is off.', select([{ value: 'native', label: 'native' }, { value: 'error', label: 'error' }], r.onUnknownModel || 'native', (v) => setNested('routing', 'onUnknownModel', v)))}
         ${row('Default model', 'Used when a request names no model.', textInput(r.defaultModel || '', `setNested('routing', 'defaultModel', this.value)`, { placeholder: 'claude-anycursor-…' }))}
       </div>

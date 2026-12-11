@@ -5,7 +5,7 @@
 # Replace the domain and the hash below. The gateway itself stays on
 # 127.0.0.1:43110; only Caddy listens publicly.
 #
-# Cursor cannot send HTTP Basic credentials. Point Cursor at Tailscale or an
+# Grok Build cannot send HTTP Basic credentials. Point it at Tailscale or an
 # SSH tunnel instead; this public host is for the dashboard.
 
 anycursor.example.com {

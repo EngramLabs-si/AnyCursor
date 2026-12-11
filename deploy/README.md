@@ -1,7 +1,7 @@
 # Host AnyCursor on a VPS or dedicated server
 
 AnyCursor is not tied to `127.0.0.1`. The gateway can run on a VPS, a homelab
-box or a Tailscale node, and Cursor can point at it from another machine.
+box or a Tailscale node, and Grok Build can point at it from another machine.
 
 The important part is **how you expose it**. A gateway without protection gives
 anyone your provider keys and model access, so the server refuses a public bind
@@ -44,13 +44,13 @@ Use that address in `config.json` so the gateway only listens on the tailnet:
 }
 ```
 
-Then on the client, either patch the Cursor shortcut:
+Then on the client, either patch the Grok Build shortcut:
 
 ```powershell
 .\scripts\repair-shortcuts.ps1 -BackendUrl "http://100.101.102.103:43110"
 ```
 
-or launch Cursor once with:
+or launch Grok Build once with:
 
 ```powershell
 Cursor.exe --test-backend-url http://100.101.102.103:43110
@@ -68,13 +68,13 @@ Keep the gateway on loopback and forward the port from your machine:
 ssh -N -L 43110:127.0.0.1:43110 user@your-server
 ```
 
-Cursor keeps using `http://127.0.0.1:43110`; only the gateway lives on the
+Grok Build keeps using `http://127.0.0.1:43110`; only the gateway lives on the
 server. This is the smallest attack surface and keeps h2c end-to-end.
 
 ## Public domain + Caddy
 
-Use this for the dashboard, not for Cursor traffic: Cursor cannot send HTTP
-Basic credentials, so point Cursor at Tailscale/SSH instead.
+Use this for the dashboard, not for Grok Build traffic: Grok Build cannot send HTTP
+Basic credentials, so point Grok Build at Tailscale/SSH instead.
 
 ```bash
 sudo apt install caddy
@@ -91,7 +91,7 @@ sudo systemctl reload caddy
 The gateway stays on `127.0.0.1:43110`; Caddy terminates TLS on your domain and
 requires basic auth for every path.
 
-If you really want Cursor over the public domain, set
+If you really want Grok Build over the public domain, set
 `gateway.allowInsecureRemote: true` and remove the proxy auth — only do this if
 another layer (Cloudflare Tunnel + WARP, firewall allowlist, mTLS) protects the
 port. That is your call and your responsibility.
@@ -165,7 +165,7 @@ curl -s -X POST http://127.0.0.1:43110/api/access/grants \
 
 - `admin` — read the dashboard and run inference; no writes, no secrets, no grants.
 - `viewer` — read-only dashboard.
-- `client` — inference only, suitable for Cursor clients.
+- `client` — inference only, suitable for Grok Build clients.
 - Public-network principals can never write or manage grants.
 
 Tokens are shown once and stored only as SHA-256 hashes. Revoke with
@@ -173,7 +173,7 @@ Tokens are shown once and stored only as SHA-256 hashes. Revoke with
 
 See [SECURITY.md](../SECURITY.md) for the full role matrix and threat model.
 
-## Cursor client settings
+## Grok Build client settings
 
 On the client, in `config.json`:
 

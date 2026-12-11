@@ -221,7 +221,7 @@ function repairShortcuts() {
         vscode.window.showErrorMessage(`Shortcut repair failed: ${stderr || error.message}`);
         return;
       }
-      vscode.window.showInformationMessage(stdout.trim() || 'Cursor shortcuts updated.');
+      vscode.window.showInformationMessage(stdout.trim() || 'Grok Build shortcuts updated.');
     },
   );
 }
@@ -244,7 +244,7 @@ function activate(context) {
   });
 
   // Refresh on focus instead of polling every 10 seconds. This keeps the
-  // extension host quiet and lets it exit promptly when Cursor closes; the
+  // extension host quiet and lets it exit promptly when Grok Build closes; the
   // windowless watchdog owns gateway supervision.
   context.subscriptions.push(vscode.window.onDidChangeWindowState((state) => {
     if (state.focused) ensureGateway().catch(() => {});

@@ -1,7 +1,7 @@
 {
   "name": "anycursor",
   "displayName": "AnyCursor",
-  "description": "Bring your own BYOK models into Cursor's native Agent, tools, MCP, subagents and approvals through a self-hosted gateway.",
+  "description": "Bring your own BYOK models into Grok Build's native Agent, tools, MCP, subagents and approvals through a self-hosted gateway.",
   "version": "0.6.0",
   "publisher": "anycursor",
   "license": "MIT",
@@ -59,7 +59,7 @@
       },
       {
         "command": "anycursor.repairShortcuts",
-        "title": "AnyCursor: Repair Cursor Shortcuts"
+        "title": "AnyCursor: Repair Grok Build Shortcuts"
       }
     ]
   },
@@ -68,11 +68,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Engram-Labs-Inc/AnyCursor.git"
+    "url": "https://github.com/EngramLabs-si/AnyCursor.git"
   },
-  "homepage": "https://github.com/Engram-Labs-Inc/AnyCursor",
+  "homepage": "https://github.com/EngramLabs-si/AnyCursor",
   "bugs": {
-    "url": "https://github.com/Engram-Labs-Inc/AnyCursor/issues"
+    "url": "https://github.com/EngramLabs-si/AnyCursor/issues"
   },
   "capabilities": {
     "untrustedWorkspaces": {
