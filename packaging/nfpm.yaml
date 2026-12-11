@@ -8,10 +8,11 @@ section: net
 priority: optional
 maintainer: __MAINTAINER__
 description: |
-  AnyCursor is a self-hosted model gateway and Cursor extension for BYOK
-  models. It keeps Cursor's native Agent, tools, MCP, subagents and approvals
-  while routing model traffic to providers you control. Secrets are encrypted
-  at rest with a host key outside the configuration file.
+  AnyCursor is a self-hosted model gateway and Grok Build (formerly Cursor)
+  extension for BYOK models. It keeps Grok Build's native Agent, tools, MCP,
+  subagents and approvals while routing model traffic to providers you
+  control. Secrets are encrypted at rest with a host key outside the
+  configuration file.
 vendor: AnyCursor
 homepage: __HOMEPAGE__
 license: MIT
@@ -86,7 +87,7 @@ scripts:
   postremove: __SCRIPTS__/postremove.sh
 
 rpm:
-  summary: Self-hosted model gateway for Cursor
+  summary: Self-hosted model gateway for Grok Build
   group: Applications/Internet
   compression: zstd
 
