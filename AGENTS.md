@@ -52,8 +52,9 @@ root filesystem, and writes `.deb`/`.rpm` plus `dist/SHA256SUMS`.
   default token or a default password.
 - Keep telemetry blocked by default. Do not add third-party analytics.
 - Linux support is limited to Ubuntu 22.04/24.04/26.04, Debian 12/13,
-  AlmaLinux 9/10, Rocky Linux 9/10 and current Fedora. Do not claim other
-  distributions without a decision.
+  AlmaLinux 9/10, Rocky Linux 9/10, current Fedora and Arch Linux (x86_64,
+  alpha, not yet validated on a host). Do not claim other distributions without
+  a decision.
 - **No console flashes.** Background tasks run inside the windowless watchdog
   and spawn console tools with `CreateNoWindow`. Never add a per-minute
   `powershell.exe` scheduled task.

@@ -29,6 +29,7 @@ existing Windows client instructions still apply to Grok Build on Windows.
 | AlmaLinux | 9, 10 | `.rpm` |
 | Rocky Linux | 9, 10 | `.rpm` |
 | Fedora | current two supported releases | `.rpm` |
+| Arch Linux | rolling, `x86_64` (alpha, unverified on host) | `.pkg.tar.zst` |
 
 `x86_64` is the first tested architecture. `arm64` packages are buildable, but
 are not part of the initial support claim until CI runs them.
@@ -45,6 +46,9 @@ sudo apt install ./anycursor_0.6.0-1_amd64.deb
 
 # AlmaLinux / Rocky / Fedora
 sudo dnf install ./anycursor-0.6.0-1.x86_64.rpm
+
+# Arch Linux (alpha, untested)
+sudo pacman -U ./anycursor-0.6.0-1-x86_64.pkg.tar.zst
 ```
 
 GPG signing will be added when the release key is configured. Do not treat an

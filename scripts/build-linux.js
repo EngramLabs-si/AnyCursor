@@ -33,7 +33,7 @@ const DIST_DIR = path.join(ROOT, 'dist');
 const NODE_VERSION = process.env.ANY_CURSOR_NODE_VERSION || '24.22.2';
 const NFPM_VERSION = process.env.NFPM_VERSION || '2.48.0';
 const MAINTAINER = process.env.ANY_CURSOR_MAINTAINER
-  || 'Engram Labs Inc. <dev_docnt@proton.me>';
+  || 'Engram Labs <dev_docnt@proton.me>';
 const HOMEPAGE = process.env.ANY_CURSOR_HOMEPAGE
   || 'https://github.com/EngramLabs-si/AnyCursor';
 
@@ -56,7 +56,7 @@ for (const arch of ARCHES) {
   if (arch !== 'amd64' && arch !== 'arm64') fail(`unsupported arch: ${arch}`);
 }
 for (const packager of PACKAGERS) {
-  if (packager !== 'deb' && packager !== 'rpm') fail(`unsupported packager: ${packager}`);
+  if (packager !== 'deb' && packager !== 'rpm' && packager !== 'archlinux') fail(`unsupported packager: ${packager}`);
 }
 
 function run(command, args, options = {}) {
@@ -336,7 +336,7 @@ async function main() {
   }
 
   const artifacts = fs.readdirSync(DIST_DIR)
-    .filter((name) => name.endsWith('.deb') || name.endsWith('.rpm'))
+    .filter((name) => name.endsWith('.deb') || name.endsWith('.rpm') || name.endsWith('.pkg.tar.zst'))
     .sort();
   const sums = artifacts.map((name) => `${sha256(path.join(DIST_DIR, name))}  ${name}`).join('\n');
   fs.writeFileSync(path.join(DIST_DIR, 'SHA256SUMS'), `${sums}\n`);

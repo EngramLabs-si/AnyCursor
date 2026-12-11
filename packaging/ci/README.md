@@ -7,7 +7,7 @@ Do not move it back or start it without explicit approval. Build and verify
 locally instead:
 
 ```bash
-node scripts/build-linux.js --arch amd64 --packagers deb,rpm
+node scripts/build-linux.js --arch amd64 --packagers deb,rpm,archlinux
 ```
 
 Package installation and systemd checks must run on a real Linux host or an

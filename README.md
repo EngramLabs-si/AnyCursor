@@ -134,7 +134,8 @@ the gateway under systemd and bundles Node.js 24 LTS, so the host does not need
 a system Node upgrade or NodeSource repository.
 
 **Target support:** Ubuntu 22.04 / 24.04 / 26.04 LTS, Debian 12 / 13,
-AlmaLinux 9 / 10, Rocky Linux 9 / 10 and the current two Fedora releases.
+AlmaLinux 9 / 10, Rocky Linux 9 / 10, the current two Fedora releases and Arch
+Linux (x86_64, alpha — built but not yet validated on a host).
 `x86_64` is tested first; `arm64` packages are buildable but not yet part of the
 support claim. The packaging matrix is still being validated on real hosts;
 treat the table as the target until the release notes say it is verified.
@@ -145,6 +146,9 @@ sudo apt install ./anycursor_0.6.0-1_amd64.deb
 
 # AlmaLinux / Rocky Linux / Fedora
 sudo dnf install ./anycursor-0.6.0-1.x86_64.rpm
+
+# Arch Linux (alpha, untested)
+sudo pacman -U ./anycursor-0.6.0-1-x86_64.pkg.tar.zst
 ```
 
 The package creates the unprivileged `anycursor` service user, binds to

@@ -36,6 +36,11 @@ overrides:
       - libstdc++
       - libgcc
       - libatomic
+  archlinux:
+    depends:
+      - ca-certificates
+      - glibc
+      - gcc-libs
 
 contents:
   - src: __ROOTFS__/app
@@ -93,3 +98,6 @@ rpm:
 
 deb:
   compression: xz
+
+archlinux:
+  packager: __MAINTAINER__

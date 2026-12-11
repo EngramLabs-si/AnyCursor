@@ -1,6 +1,6 @@
 # Parked outside .github/workflows so a push does not trigger it.
 # Build locally with:
-#   node scripts/build-linux.js --arch amd64 --packagers deb,rpm
+#   node scripts/build-linux.js --arch amd64 --packagers deb,rpm,archlinux
 
 name: Linux packages
 
@@ -31,8 +31,8 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Build .deb and .rpm
-        run: node scripts/build-linux.js --arch amd64 --packagers deb,rpm
+      - name: Build .deb, .rpm and Arch packages
+        run: node scripts/build-linux.js --arch amd64 --packagers deb,rpm,archlinux
 
       - name: Show artifacts
         run: |
@@ -45,6 +45,7 @@ jobs:
           path: |
             dist/*.deb
             dist/*.rpm
+            dist/*.pkg.tar.zst
             dist/SHA256SUMS
           if-no-files-found: error
 
