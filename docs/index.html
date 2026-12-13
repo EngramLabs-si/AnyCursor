@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://anycursor.engramlabs.si/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#FF4F00">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AnyCursor">
 <meta property="og:title" content="AnyCursor — BYOK model gateway for Grok Build (formerly Cursor)">
@@ -31,7 +32,7 @@
   @font-face { font-family: "Space Grotesk"; src: url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype"); font-weight: 300 700; font-style: normal; font-display: swap; }
   @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
   @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
-  :root { --ink:#1E1E1E; --soft:#5A5A5A; --line:#E6E6E3; --orange:#FF4F00; --deep:#C23A00; --softo:#FFF0E8; --paper:#FFFFFF; --surface:#F7F7F5; --slogan:#5A5A5A; }
+  :root { color-scheme: light; --ink:#1E1E1E; --soft:#5A5A5A; --line:#E6E6E3; --orange:#FF4F00; --deep:#C23A00; --softo:#FFF0E8; --paper:#FFFFFF; --surface:#F7F7F5; --slogan:#5A5A5A; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans", "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x:clip; }
@@ -167,8 +168,9 @@
     h1 { font-size:clamp(31px, 9vw, 40px); }
     .cards, .doc-cards { grid-template-columns:1fr; }
     .hero { padding-top:28px; }
-    .stage { min-height:300px; }
-    .terminal { width:min(88%, 320px); }
+    .stage { min-height:0; padding:20px 14px; }
+    .stage .mark { display:none; }
+    .terminal { position:relative; right:auto; bottom:auto; width:100%; transform:none; box-shadow:6px 6px 0 var(--ink); }
     .band { padding:26px 22px; box-shadow:6px 6px 0 var(--orange); }
     .band-side { flex-direction:column; align-items:flex-start; }
     .btn { padding:11px 16px; }
@@ -180,8 +182,6 @@
   @media (max-width: 420px) {
     .brand img { width:176px; }
     .btn { padding:10px 14px; font-size:13px; }
-    .stage { min-height:270px; }
-    .terminal { width:min(92%, 300px); }
     .band-mark { width:150px; }
   }
 </style>
