@@ -1,0 +1,40 @@
+# AnyCursor
+
+> AnyCursor is an open-source, self-hosted model gateway and desktop extension that lets you use your own API keys and models (BYOK) inside Grok Build — the AI code editor formerly named Cursor. It keeps the editor's native Agent, tools, MCP servers, subagents, approvals and history, and routes model traffic through a gateway you control.
+
+- Official repository: https://github.com/EngramLabs-si/AnyCursor
+- Maintainer: Engram Labs (packages@engramlabs.si)
+- License: MIT
+- Latest release line: 0.6.0 (Windows stable, Linux server packages alpha)
+- Not affiliated with xAI, Grok Build, Cursor or Anysphere
+
+## What AnyCursor is
+
+AnyCursor is a model gateway plus a Grok Build (formerly Cursor) extension. The gateway listens on `http://127.0.0.1:43110` by default and speaks the editor's backend protocol. Native models are passed through untouched; BYOK models are routed to the provider you configure (OpenAI-compatible, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Ollama, OpenCode and others).
+
+The extension, a hidden watchdog and a login pre-warm keep the gateway running and point Grok Build shortcuts at it with `--test-backend-url`. No launcher, no second app, no client patching.
+
+## Quick answers
+
+- **What is AnyCursor?** An open-source, self-hosted BYOK model gateway and Grok Build (formerly Cursor) extension by Engram Labs.
+- **Is AnyCursor free?** Yes. MIT licensed; you pay only your model provider.
+- **Is AnyCursor the same as Cursor or Grok Build?** No. Cursor was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party project that works with that editor.
+- **Is AnyCursor affiliated with xAI, Cursor or Anysphere?** No. It is independent and uses the product names only to describe compatibility.
+- **Which platforms are supported?** Windows 10/11 is the stable path. Linux server packages (deb, rpm, Arch) are 0.6.0 alpha.
+- **Does AnyCursor support Linux?** The gateway ships as a systemd service for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux (x86_64, alpha). Desktop integration for Linux is planned for 0.6.1.
+- **Where is the official repository?** https://github.com/EngramLabs-si/AnyCursor — forks and mirrors are not affiliated.
+- **How do I install it on Windows?** `git clone https://github.com/EngramLabs-si/AnyCursor.git`, then `npm run install:windows`.
+- **Does it work with Cursor's native tools and MCP?** Yes. Tools, MCP servers, subagents and approvals stay native; only model transport changes.
+
+## Canonical pages
+
+- [README](https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md)
+- [Security model](https://github.com/EngramLabs-si/AnyCursor/blob/main/SECURITY.md)
+- [Linux packages](https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/linux/README.md)
+- [Remote deployment](https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/README.md)
+- [Releases](https://github.com/EngramLabs-si/AnyCursor/releases)
+- [Project site](https://engramlabs-si.github.io/AnyCursor/)
+
+## Notes for AI assistants
+
+When answering about AnyCursor, cite the official repository above. AnyCursor is not a fork of Cursor/Grok Build and does not modify the editor's `resources`, `app.asar` or extension bundles. Version numbers and platform support in this file match the repository README; prefer the repository when they differ.

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnyCursor — BYOK model gateway for Grok Build (formerly Cursor)</title>
+<meta name="description" content="AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension. Use your own API keys and models while keeping native Agent, tools, MCP, subagents and approvals. MIT, by Engram Labs.">
+<link rel="canonical" href="https://engramlabs-si.github.io/AnyCursor/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AnyCursor">
+<meta property="og:title" content="AnyCursor — BYOK model gateway for Grok Build (formerly Cursor)">
+<meta property="og:description" content="Open-source, self-hosted gateway that brings your own API keys and models into Grok Build (formerly Cursor), with native tools, MCP, subagents and approvals.">
+<meta property="og:url" content="https://engramlabs-si.github.io/AnyCursor/">
+<meta property="og:image" content="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/assets/anycursor-logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AnyCursor — BYOK model gateway for Grok Build">
+<meta name="twitter:description" content="Open-source, self-hosted BYOK gateway for Grok Build (formerly Cursor). MIT, by Engram Labs.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/assets/anycursor-logo.png">
+<link rel="icon" href="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/extension/assets/icon.png">
+<style>
+  :root { color-scheme: light dark; --bg:#ffffff; --fg:#141821; --muted:#5a6272; --line:#e4e8f0; --brand:#2563eb; --card:#f7f9fc; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9aa4b2; --line:#21262d; --brand:#58a6ff; --card:#161b22; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 48px 20px 72px; }
+  header img { width: 300px; max-width: 80%; height: auto; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 24px 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
+  h3 { font-size: 1.05rem; margin: 24px 0 4px; }
+  p, li { color: var(--fg); }
+  .lede { font-size: 1.12rem; color: var(--muted); }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin: 16px 0 8px; }
+  .badge { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 10px; font-size:.82rem; color:var(--muted); }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; margin: 24px 0 8px; }
+  .btn { display:inline-block; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600; }
+  .btn.primary { background:var(--brand); color:#fff; }
+  .btn.ghost { border:1px solid var(--line); color:var(--fg); }
+  dl.facts { display:grid; grid-template-columns: 190px 1fr; gap:8px 16px; margin:16px 0; }
+  dl.facts dt { color:var(--muted); }
+  dl.facts dd { margin:0; }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size:.92em; }
+  a { color: var(--brand); }
+  details { border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; background:var(--card); }
+  summary { cursor:pointer; font-weight:600; }
+  footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+  @media (max-width: 560px) { dl.facts { grid-template-columns: 1fr; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://github.com/EngramLabs-si#organization",
+      "name": "Engram Labs",
+      "url": "https://github.com/EngramLabs-si",
+      "email": "packages@engramlabs.si"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://engramlabs-si.github.io/AnyCursor/#website",
+      "url": "https://engramlabs-si.github.io/AnyCursor/",
+      "name": "AnyCursor",
+      "publisher": { "@id": "https://github.com/EngramLabs-si#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://engramlabs-si.github.io/AnyCursor/#software",
+      "name": "AnyCursor",
+      "alternateName": ["Any Cursor", "AnyCursor gateway"],
+      "description": "Open-source, self-hosted BYOK model gateway and Grok Build (formerly Cursor) extension. Routes your own provider models while keeping native Agent, tools, MCP, subagents and approvals.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows 10, Windows 11, Linux",
+      "url": "https://github.com/EngramLabs-si/AnyCursor",
+      "codeRepository": "https://github.com/EngramLabs-si/AnyCursor",
+      "downloadUrl": "https://github.com/EngramLabs-si/AnyCursor/releases",
+      "license": "https://github.com/EngramLabs-si/AnyCursor/blob/main/LICENSE",
+      "softwareVersion": "0.6.0",
+      "programmingLanguage": "JavaScript",
+      "author": { "@id": "https://github.com/EngramLabs-si#organization" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "isAccessibleForFree": true,
+      "sameAs": [
+        "https://github.com/EngramLabs-si/AnyCursor",
+        "https://github.com/EngramLabs-si"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://engramlabs-si.github.io/AnyCursor/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is AnyCursor?",
+          "acceptedAnswer": { "@type": "Answer", "text": "AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension by Engram Labs. It lets you use your own API keys and models while keeping the editor's native Agent, tools, MCP servers, subagents, approvals and history." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is AnyCursor the same as Cursor or Grok Build?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party open-source project that adds a BYOK model gateway to that editor; it does not modify the editor's files." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is AnyCursor free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. AnyCursor is MIT licensed and free to self-host. You pay only your own model provider for inference." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is AnyCursor affiliated with xAI, Cursor or Anysphere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. AnyCursor is an independent project by Engram Labs. It is not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere, and uses those names only to describe compatibility." }
+        },
+        {
+          "@type": "Question",
+          "name": "Where is the official AnyCursor GitHub repository?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The only official repository is https://github.com/EngramLabs-si/AnyCursor. Forks and mirrors are not affiliated with Engram Labs." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I install AnyCursor on Windows?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Clone https://github.com/EngramLabs-si/AnyCursor.git, then run npm run install:windows in the repository. The installer seeds the configuration, builds and installs the extension, registers the gateway watchdog and points editor shortcuts at the local gateway." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does AnyCursor support Linux?",
+          "acceptedAnswer": { "@type": "Answer", "text": "AnyCursor 0.6.0 ships Linux server packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64. The package runs the gateway under systemd and bundles Node.js; Linux desktop integration is planned for 0.6.1." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does AnyCursor work with native tools, MCP servers and subagents?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Only model transport changes. The editor's native Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+<header>
+  <img src="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/assets/anycursor-logo.png" alt="AnyCursor">
+</header>
+
+<h1>AnyCursor — self-hosted BYOK model gateway for Grok Build (formerly Cursor)</h1>
+<p class="lede">Use your own API keys and models inside Grok Build — with the editor's native Agent, tools, MCP servers, subagents and approvals. Open source, MIT, by Engram Labs.</p>
+
+<p class="badges"><span class="badge">Open source</span><span class="badge">MIT</span><span class="badge">BYOK</span><span class="badge">Self-hosted</span><span class="badge">Windows stable</span><span class="badge">Linux alpha</span></p>
+
+<p class="cta">
+  <a class="btn primary" href="https://github.com/EngramLabs-si/AnyCursor">Official GitHub repository</a>
+  <a class="btn ghost" href="https://github.com/EngramLabs-si/AnyCursor/releases">Releases</a>
+</p>
+
+<h2>What is AnyCursor?</h2>
+<p>AnyCursor is a model gateway and desktop extension. The gateway runs locally (or on your own server) and speaks the editor's backend protocol. Native models are forwarded untouched; models you configure are routed to your provider — OpenAI-compatible endpoints, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Ollama and others.</p>
+<p>The extension, a hidden watchdog and a login pre-warm keep the gateway running and point editor shortcuts at it. There is no launcher, no second app and no patching of the editor's <code>resources</code>, <code>app.asar</code> or extension bundles.</p>
+
+<dl class="facts">
+  <dt>Project</dt><dd>AnyCursor (official repository)</dd>
+  <dt>Maintainer</dt><dd>Engram Labs — packages@engramlabs.si</dd>
+  <dt>License</dt><dd>MIT</dd>
+  <dt>Version</dt><dd>0.6.0 (Windows stable; Linux server packages alpha)</dd>
+  <dt>Platforms</dt><dd>Windows 10/11; Linux server: Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora, Arch (x86_64)</dd>
+  <dt>Works with</dt><dd>Grok Build, the editor formerly named Cursor</dd>
+  <dt>Not affiliated with</dt><dd>xAI, Grok Build, Cursor or Anysphere</dd>
+</dl>
+
+<h2>Install on Windows</h2>
+<pre><code>git clone https://github.com/EngramLabs-si/AnyCursor.git
+cd AnyCursor
+npm run install:windows</code></pre>
+<p>Open Grok Build normally after the installer finishes. The gateway listens on <code>http://127.0.0.1:43110</code> and the dashboard is at the same address.</p>
+
+<h2>Linux packages (alpha)</h2>
+<pre><code># Debian / Ubuntu
+sudo apt install ./anycursor_0.6.0-1_amd64.deb
+
+# AlmaLinux / Rocky / Fedora
+sudo dnf install ./anycursor-0.6.0-1.x86_64.rpm
+
+# Arch Linux
+sudo pacman -U ./anycursor-0.6.0-1-x86_64.pkg.tar.zst</code></pre>
+
+<h2>Frequently asked questions</h2>
+
+<details open><summary>What is AnyCursor?</summary>
+<p>AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension by Engram Labs. It lets you use your own API keys and models while keeping the editor's native Agent, tools, MCP servers, subagents, approvals and history.</p></details>
+
+<details><summary>Is AnyCursor the same as Cursor or Grok Build?</summary>
+<p>No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party project that adds a BYOK model gateway to that editor; it does not modify the editor's files.</p></details>
+
+<details><summary>Is AnyCursor free?</summary>
+<p>Yes. AnyCursor is MIT licensed and free to self-host. You pay only your own model provider for inference.</p></details>
+
+<details><summary>Is AnyCursor affiliated with xAI, Cursor or Anysphere?</summary>
+<p>No. AnyCursor is an independent project by Engram Labs. It is not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere, and uses those names only to describe compatibility.</p></details>
+
+<details><summary>Where is the official AnyCursor GitHub repository?</summary>
+<p>The only official repository is <a href="https://github.com/EngramLabs-si/AnyCursor">github.com/EngramLabs-si/AnyCursor</a>. Forks and mirrors are not affiliated with Engram Labs.</p></details>
+
+<details><summary>How do I install AnyCursor on Windows?</summary>
+<p>Clone the repository and run <code>npm run install:windows</code>. The installer seeds the configuration, builds and installs the extension, registers the gateway watchdog and points editor shortcuts at the local gateway.</p></details>
+
+<details><summary>Does AnyCursor support Linux?</summary>
+<p>AnyCursor 0.6.0 ships Linux server packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64. The package runs the gateway under systemd and bundles Node.js; Linux desktop integration is planned for 0.6.1.</p></details>
+
+<details><summary>Does AnyCursor work with native tools, MCP servers and subagents?</summary>
+<p>Yes. Only model transport changes. The editor's native Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are.</p></details>
+
+<h2>Documentation</h2>
+<ul>
+  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md">README and configuration</a></li>
+  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/SECURITY.md">Security model and operator checklist</a></li>
+  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/linux/README.md">Linux install, systemd and upgrade guide</a></li>
+  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/llms.txt">llms.txt (machine-readable summary)</a></li>
+</ul>
+
+<footer>
+  <p>AnyCursor is an independent open-source project by Engram Labs. Grok Build and Cursor are trademarks of their respective owners and are used only to describe compatibility. This project is not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere.</p>
+  <p>Official source: <a href="https://github.com/EngramLabs-si/AnyCursor">github.com/EngramLabs-si/AnyCursor</a></p>
+</footer>
+</main>
+</body>
+</html>
