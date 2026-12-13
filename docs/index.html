@@ -28,10 +28,19 @@
   @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
   @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
   @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url("assets/fonts/SpaceGrotesk-Variable.ttf") format("truetype"); font-weight: 300 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
   :root { --ink:#1E1E1E; --soft:#5A5A5A; --line:#E6E6E3; --orange:#FF4F00; --deep:#C23A00; --softo:#FFF0E8; --paper:#FFFFFF; --surface:#F7F7F5; --slogan:#5A5A5A; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans", "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .eyebrow, nav a, summary, .doc-card b, .band h2 { font-family:"Space Grotesk", "IBM Plex Sans", sans-serif; }
+  h1 { font-weight:700; }
+  h2 { font-weight:700; }
+  h3 { font-weight:600; }
+  nav a { font-weight:500; }
+  summary { font-weight:600; }
   .wrap { max-width:1180px; margin:0 auto; padding:28px 32px 72px; }
   a { color:var(--deep); }
   header { display:flex; align-items:center; gap:32px; border-bottom:1px solid var(--line); padding-bottom:20px; }
@@ -39,7 +48,7 @@
   nav { display:flex; gap:24px; margin-left:auto; font-size:14px; color:var(--soft); }
   nav a { color:inherit; text-decoration:none; }
   nav a:hover { color:var(--deep); }
-  .btn { display:inline-block; background:var(--orange); color:var(--ink); border:2px solid var(--ink); border-radius:8px; padding:11px 18px; font:700 14px/1 "IBM Plex Sans", sans-serif; box-shadow:5px 5px 0 var(--ink); text-decoration:none; transition:transform .08s ease, box-shadow .08s ease; }
+  .btn { display:inline-block; background:var(--orange); color:var(--ink); border:2px solid var(--ink); border-radius:8px; padding:12px 20px; font-family:"Space Grotesk", "IBM Plex Sans", sans-serif; font-size:14px; font-weight:700; line-height:1; box-shadow:5px 5px 0 var(--ink); text-decoration:none; transition:transform .08s ease, box-shadow .08s ease; }
   .btn:hover { transform:translate(2px,2px); box-shadow:3px 3px 0 var(--ink); }
   .btn:active { transform:translate(5px,5px); box-shadow:0 0 0 var(--ink); }
   .btn.ghost { background:var(--paper); box-shadow:5px 5px 0 var(--line); }
@@ -57,7 +66,7 @@
   .term-top { display:flex; gap:5px; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); }
   .dot { width:8px; height:8px; border-radius:50%; background:var(--line); }
   .dot.o { background:var(--orange); }
-  .term-body { padding:12px 14px; font:12px/1.7 ui-monospace, Consolas, monospace; color:var(--ink); }
+  .term-body { padding:12px 14px; font:12px/1.7 "IBM Plex Mono", ui-monospace, Consolas, monospace; color:var(--ink); }
   .term-body .cmd { color:var(--deep); }
   section { padding-top:14px; }
   h2 { font-size:34px; letter-spacing:-1.2px; margin:44px 0 10px; }
@@ -74,35 +83,44 @@
   .facts { display:grid; grid-template-columns:200px 1fr; gap:10px 18px; margin:18px 0 0; padding:22px 24px; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
   .facts dt { color:var(--soft); font-size:14px; }
   .facts dd { margin:0; font-size:14px; }
-  .band { background:var(--ink); border-radius:22px; padding:40px 44px; margin-top:42px; display:flex; align-items:center; gap:34px; color:#fff; box-shadow:10px 10px 0 var(--orange); }
-  .band h2 { color:#fff; font-size:34px; letter-spacing:-1.1px; margin:0 0 8px; padding:0; }
-  .band p { color:#C9C9C4; font-size:14px; max-width:520px; margin:0; line-height:1.6; }
-  .band .btn { margin-left:auto; flex:none; box-shadow:5px 5px 0 #FFFFFF; }
+  .band { position:relative; overflow:hidden; background:var(--ink); border-radius:22px; padding:46px 48px; margin-top:56px; display:grid; grid-template-columns:1.4fr auto; align-items:center; gap:40px; color:#fff; box-shadow:10px 10px 0 var(--orange); }
+  .band::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size:18px 18px; pointer-events:none; }
+  .band > * { position:relative; }
+  .band h2 { color:#fff; font-size:34px; letter-spacing:-1.1px; margin:8px 0 10px; padding:0; }
+  .band .eyebrow { color:#FFB199; }
+  .band p { color:#C9C9C4; font-size:14px; max-width:520px; margin:0; line-height:1.65; }
+  .band-side { display:flex; flex-direction:column; align-items:center; gap:20px; }
+  .band-mark { width:210px; height:auto; filter:drop-shadow(8px 8px 0 rgba(255,79,0,.35)); }
+  .band .btn { flex:none; box-shadow:5px 5px 0 #FFFFFF; }
   .band .btn:hover { box-shadow:3px 3px 0 #FFFFFF; }
   .band .btn:active { box-shadow:0 0 0 #FFFFFF; }
+  .docs { margin-top:64px; }
+  .doc-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px; }
+  .doc-card { display:block; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface); text-decoration:none; box-shadow:4px 4px 0 #EDEDEA; transition:transform .08s ease, box-shadow .08s ease; }
+  .doc-card:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--line); }
+  .doc-card b { display:block; font-size:14.5px; color:var(--ink); margin-bottom:3px; }
+  .doc-card span { color:var(--soft); font-size:13px; line-height:1.45; display:block; }
   details { border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:10px 0; background:var(--surface); }
   summary { cursor:pointer; font-weight:700; font-size:15px; }
   details p { color:var(--soft); font-size:14px; line-height:1.65; margin:8px 0 0; }
-  pre { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow:auto; font:13px/1.7 ui-monospace, Consolas, monospace; }
-  code { font-family: ui-monospace, Consolas, monospace; }
-  .docs-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 26px; margin:8px 0 0; padding:0; list-style:none; }
-  .docs-grid a { font-weight:500; text-decoration:none; }
-  .docs-grid a:hover { text-decoration:underline; }
+  pre { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow:auto; font:13px/1.7 "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+  code { font-family:"IBM Plex Mono", ui-monospace, Consolas, monospace; }
   footer { margin-top:56px; padding-top:26px; border-top:1px solid var(--line); display:flex; align-items:flex-start; gap:34px; flex-wrap:wrap; }
-  footer .engram img { width:230px; height:auto; display:block; margin-bottom:10px; }
-  footer .legal { color:var(--soft); font-size:12.5px; line-height:1.7; max-width:640px; }
+  footer .engram img { width:340px; max-width:100%; height:auto; display:block; }
+  footer .legal { color:var(--soft); font-size:12.5px; line-height:1.7; max-width:560px; }
   footer .links { margin-left:auto; display:flex; flex-direction:column; gap:6px; font-size:13px; }
-  .slogan { font-size:10px; letter-spacing:2.4px; color:var(--slogan); text-transform:uppercase; }
   @media (max-width: 900px) {
     .hero { grid-template-columns:1fr; padding-top:34px; }
     .stage { min-height:340px; }
     h1 { font-size:44px; letter-spacing:-1.4px; }
     .cards { grid-template-columns:1fr; }
-    .band { flex-direction:column; align-items:flex-start; }
-    .band .btn { margin-left:0; }
+    .band { grid-template-columns:1fr; gap:26px; }
+    .band-side { flex-direction:row; justify-content:flex-start; }
+    .band-mark { width:170px; }
     nav { display:none; }
     .facts { grid-template-columns:1fr; }
-    .docs-grid { grid-template-columns:1fr; }
+    .doc-cards { grid-template-columns:1fr; }
+    footer .engram img { width:300px; }
   }
   @media (max-width: 520px) {
     .wrap { padding:20px 18px 56px; }
@@ -302,29 +320,32 @@ npm run install:windows</code></pre>
 
 <section class="band">
   <div>
+    <div class="eyebrow">Open source · MIT</div>
     <h2>The plumbing, not the wrapper.</h2>
-    <p>Open source, self-hosted, and designed to sit under your workflow instead of replacing it. Bring your keys; keep the editor you know.</p>
+    <p>Self-hosted and designed to sit under your workflow instead of replacing it. Bring your keys; keep the editor you know.</p>
   </div>
-  <a class="btn" href="https://github.com/EngramLabs-si/AnyCursor">View on GitHub</a>
+  <div class="band-side">
+    <img class="band-mark" src="assets/anycursor-logo-dark.png" alt="AnyCursor" width="210" height="48">
+    <a class="btn" href="https://github.com/EngramLabs-si/AnyCursor">View on GitHub</a>
+  </div>
 </section>
 
-<section>
+<section class="docs">
   <div class="eyebrow">Documentation</div>
-  <h2 class="small">Everything else</h2>
-  <ul class="docs-grid">
-    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md">README — features and configuration</a></li>
-    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/SECURITY.md">Security model and operator checklist</a></li>
-    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/linux/README.md">Linux install, systemd and upgrades</a></li>
-    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/README.md">Remote gateway deployment</a></li>
-    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/llms.txt">llms.txt — machine-readable summary</a></li>
-    <li><a href="https://github.com/EngramLabs-si/AnyCursor/releases">Releases and checksums</a></li>
-  </ul>
+  <h2>Everything else</h2>
+  <div class="doc-cards">
+    <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md"><b>README</b><span>Features, install and configuration</span></a>
+    <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/SECURITY.md"><b>Security model</b><span>Threat model and operator checklist</span></a>
+    <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/linux/README.md"><b>Linux guide</b><span>Packages, systemd and upgrades</span></a>
+    <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/README.md"><b>Remote deployment</b><span>VPS, Tailscale and Caddy</span></a>
+    <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/llms.txt"><b>llms.txt</b><span>Machine-readable project summary</span></a>
+    <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/releases"><b>Releases</b><span>Versions, packages and checksums</span></a>
+  </div>
 </section>
 
 <footer>
   <div class="engram">
-    <img src="assets/engram-logo.png" alt="Engram Labs" width="230" height="52">
-    <div class="slogan">Engineered for intelligence</div>
+    <img src="assets/engram-logo.png" alt="Engram Labs — Engineered for intelligence" width="340" height="77">
   </div>
   <div class="legal">
     <p>AnyCursor is an independent open-source project by Engram Labs. Grok Build and Cursor are trademarks of their respective owners and are used only to describe compatibility. Not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere.</p>
