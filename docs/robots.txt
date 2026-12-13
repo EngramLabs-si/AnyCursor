@@ -32,4 +32,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://engramlabs-si.github.io/AnyCursor/sitemap.xml
+Sitemap: https://anycursor.engramlabs.si/sitemap.xml

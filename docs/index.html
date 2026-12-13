@@ -4,48 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AnyCursor — BYOK model gateway for Grok Build (formerly Cursor)</title>
-<meta name="description" content="AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension. Use your own API keys and models while keeping native Agent, tools, MCP, subagents and approvals. MIT, by Engram Labs.">
-<link rel="canonical" href="https://engramlabs-si.github.io/AnyCursor/">
+<meta name="description" content="AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension by Engram Labs. Use your own API keys and models while keeping native Agent, tools, MCP, subagents and approvals. MIT.">
+<link rel="canonical" href="https://anycursor.engramlabs.si/">
 <meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#FF4F00">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AnyCursor">
 <meta property="og:title" content="AnyCursor — BYOK model gateway for Grok Build (formerly Cursor)">
 <meta property="og:description" content="Open-source, self-hosted gateway that brings your own API keys and models into Grok Build (formerly Cursor), with native tools, MCP, subagents and approvals.">
-<meta property="og:url" content="https://engramlabs-si.github.io/AnyCursor/">
-<meta property="og:image" content="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/assets/anycursor-logo.png">
+<meta property="og:url" content="https://anycursor.engramlabs.si/">
+<meta property="og:image" content="https://anycursor.engramlabs.si/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AnyCursor — BYOK model gateway for Grok Build">
 <meta name="twitter:description" content="Open-source, self-hosted BYOK gateway for Grok Build (formerly Cursor). MIT, by Engram Labs.">
-<meta name="twitter:image" content="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/assets/anycursor-logo.png">
-<link rel="icon" href="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/extension/assets/icon.png">
+<meta name="twitter:image" content="https://anycursor.engramlabs.si/assets/og.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
 <style>
-  :root { color-scheme: light dark; --bg:#ffffff; --fg:#141821; --muted:#5a6272; --line:#e4e8f0; --brand:#2563eb; --card:#f7f9fc; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9aa4b2; --line:#21262d; --brand:#58a6ff; --card:#161b22; } }
+  @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+  :root { --ink:#1E1E1E; --soft:#5A5A5A; --line:#E6E6E3; --orange:#FF4F00; --deep:#C23A00; --softo:#FFF0E8; --paper:#FFFFFF; --surface:#F7F7F5; --slogan:#5A5A5A; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 48px 20px 72px; }
-  header img { width: 300px; max-width: 80%; height: auto; }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 24px 0 8px; letter-spacing: -0.01em; }
-  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
-  h3 { font-size: 1.05rem; margin: 24px 0 4px; }
-  p, li { color: var(--fg); }
-  .lede { font-size: 1.12rem; color: var(--muted); }
-  .badges { display:flex; gap:8px; flex-wrap:wrap; margin: 16px 0 8px; }
-  .badge { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 10px; font-size:.82rem; color:var(--muted); }
-  .cta { display:flex; gap:12px; flex-wrap:wrap; margin: 24px 0 8px; }
-  .btn { display:inline-block; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600; }
-  .btn.primary { background:var(--brand); color:#fff; }
-  .btn.ghost { border:1px solid var(--line); color:var(--fg); }
-  dl.facts { display:grid; grid-template-columns: 190px 1fr; gap:8px 16px; margin:16px 0; }
-  dl.facts dt { color:var(--muted); }
-  dl.facts dd { margin:0; }
-  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto; }
-  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size:.92em; }
-  a { color: var(--brand); }
-  details { border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:10px 0; background:var(--card); }
-  summary { cursor:pointer; font-weight:600; }
-  footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
-  @media (max-width: 560px) { dl.facts { grid-template-columns: 1fr; } }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"IBM Plex Sans", "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width:1180px; margin:0 auto; padding:28px 32px 72px; }
+  a { color:var(--deep); }
+  header { display:flex; align-items:center; gap:32px; border-bottom:1px solid var(--line); padding-bottom:20px; }
+  .brand img { width:250px; height:auto; display:block; }
+  nav { display:flex; gap:24px; margin-left:auto; font-size:14px; color:var(--soft); }
+  nav a { color:inherit; text-decoration:none; }
+  nav a:hover { color:var(--deep); }
+  .btn { display:inline-block; background:var(--orange); color:var(--ink); border:2px solid var(--ink); border-radius:8px; padding:11px 18px; font:700 14px/1 "IBM Plex Sans", sans-serif; box-shadow:5px 5px 0 var(--ink); text-decoration:none; transition:transform .08s ease, box-shadow .08s ease; }
+  .btn:hover { transform:translate(2px,2px); box-shadow:3px 3px 0 var(--ink); }
+  .btn:active { transform:translate(5px,5px); box-shadow:0 0 0 var(--ink); }
+  .btn.ghost { background:var(--paper); box-shadow:5px 5px 0 var(--line); }
+  .hero { display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:center; padding:58px 0 46px; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:3px; color:var(--deep); text-transform:uppercase; }
+  h1 { font-size:58px; line-height:1.02; letter-spacing:-2px; margin:16px 0 18px; max-width:720px; }
+  h1 .accent { color:var(--deep); }
+  .lede { font-size:18px; line-height:1.55; color:var(--soft); max-width:600px; margin:0; }
+  .actions { display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-top:28px; }
+  .link { color:var(--deep); font-weight:700; text-decoration:none; font-size:14px; }
+  .link:hover { text-decoration:underline; }
+  .stage { position:relative; min-height:430px; background:radial-gradient(#E9E9E6 1.2px, transparent 1.2px); background-size:18px 18px; border:1px solid var(--line); border-radius:22px; overflow:hidden; }
+  .stage .mark { position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); width:46%; filter:drop-shadow(14px 18px 0 rgba(30,30,30,.08)); }
+  .terminal { position:absolute; right:22px; bottom:20px; width:310px; background:var(--paper); border:2px solid var(--ink); border-radius:12px; box-shadow:8px 8px 0 var(--ink); transform:rotate(-2deg); }
+  .term-top { display:flex; gap:5px; align-items:center; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--line); }
+  .dot.o { background:var(--orange); }
+  .term-body { padding:12px 14px; font:12px/1.7 ui-monospace, Consolas, monospace; color:var(--ink); }
+  .term-body .cmd { color:var(--deep); }
+  section { padding-top:14px; }
+  h2 { font-size:34px; letter-spacing:-1.2px; margin:44px 0 10px; }
+  h2.small { font-size:20px; letter-spacing:0; }
+  .section-note { color:var(--soft); max-width:680px; margin:0 0 22px; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin:22px 0 8px; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:26px; box-shadow:0 18px 40px rgba(30,30,30,.06), 7px 7px 0 #F1F1EE; }
+  .card .icon { width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:18px; border:2px solid var(--ink); }
+  .icon.orange { background:var(--orange); box-shadow:4px 4px 0 var(--ink); }
+  .icon.dark { background:var(--ink); color:#fff; box-shadow:4px 4px 0 var(--orange); }
+  .icon.line { background:var(--paper); box-shadow:4px 4px 0 var(--line); }
+  .card h3 { font-size:18px; margin:0 0 8px; }
+  .card p { font-size:14px; line-height:1.6; color:var(--soft); margin:0; }
+  .facts { display:grid; grid-template-columns:200px 1fr; gap:10px 18px; margin:18px 0 0; padding:22px 24px; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+  .facts dt { color:var(--soft); font-size:14px; }
+  .facts dd { margin:0; font-size:14px; }
+  .band { background:var(--ink); border-radius:22px; padding:40px 44px; margin-top:42px; display:flex; align-items:center; gap:34px; color:#fff; box-shadow:10px 10px 0 var(--orange); }
+  .band h2 { color:#fff; font-size:34px; letter-spacing:-1.1px; margin:0 0 8px; padding:0; }
+  .band p { color:#C9C9C4; font-size:14px; max-width:520px; margin:0; line-height:1.6; }
+  .band .btn { margin-left:auto; flex:none; }
+  details { border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:10px 0; background:var(--surface); }
+  summary { cursor:pointer; font-weight:700; font-size:15px; }
+  details p { color:var(--soft); font-size:14px; line-height:1.65; margin:8px 0 0; }
+  pre { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow:auto; font:13px/1.7 ui-monospace, Consolas, monospace; }
+  code { font-family: ui-monospace, Consolas, monospace; }
+  .docs-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 26px; margin:8px 0 0; padding:0; list-style:none; }
+  .docs-grid a { font-weight:500; text-decoration:none; }
+  .docs-grid a:hover { text-decoration:underline; }
+  footer { margin-top:56px; padding-top:26px; border-top:1px solid var(--line); display:flex; align-items:flex-start; gap:34px; flex-wrap:wrap; }
+  footer .engram img { width:230px; height:auto; display:block; margin-bottom:10px; }
+  footer .legal { color:var(--soft); font-size:12.5px; line-height:1.7; max-width:640px; }
+  footer .links { margin-left:auto; display:flex; flex-direction:column; gap:6px; font-size:13px; }
+  .slogan { font-size:10px; letter-spacing:2.4px; color:var(--slogan); text-transform:uppercase; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns:1fr; padding-top:34px; }
+    .stage { min-height:340px; }
+    h1 { font-size:44px; letter-spacing:-1.4px; }
+    .cards { grid-template-columns:1fr; }
+    .band { flex-direction:column; align-items:flex-start; }
+    .band .btn { margin-left:0; }
+    nav { display:none; }
+    .facts { grid-template-columns:1fr; }
+    .docs-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding:20px 18px 56px; }
+    h1 { font-size:36px; }
+    header { gap:14px; }
+    .brand img { width:200px; }
+    .terminal { width:250px; }
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -53,24 +116,25 @@
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://github.com/EngramLabs-si#organization",
+      "@id": "https://anycursor.engramlabs.si/#organization",
       "name": "Engram Labs",
       "url": "https://github.com/EngramLabs-si",
-      "email": "packages@engramlabs.si"
+      "email": "packages@engramlabs.si",
+      "brand": { "@type": "Brand", "name": "Engram Labs", "slogan": "Engineered for intelligence" }
     },
     {
       "@type": "WebSite",
-      "@id": "https://engramlabs-si.github.io/AnyCursor/#website",
-      "url": "https://engramlabs-si.github.io/AnyCursor/",
+      "@id": "https://anycursor.engramlabs.si/#website",
+      "url": "https://anycursor.engramlabs.si/",
       "name": "AnyCursor",
-      "publisher": { "@id": "https://github.com/EngramLabs-si#organization" }
+      "publisher": { "@id": "https://anycursor.engramlabs.si/#organization" }
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://engramlabs-si.github.io/AnyCursor/#software",
+      "@id": "https://anycursor.engramlabs.si/#software",
       "name": "AnyCursor",
       "alternateName": ["Any Cursor", "AnyCursor gateway"],
-      "description": "Open-source, self-hosted BYOK model gateway and Grok Build (formerly Cursor) extension. Routes your own provider models while keeping native Agent, tools, MCP, subagents and approvals.",
+      "description": "Open-source, self-hosted BYOK model gateway and Grok Build (formerly Cursor) extension by Engram Labs. Routes your own provider models while keeping native Agent, tools, MCP, subagents and approvals.",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows 10, Windows 11, Linux",
       "url": "https://github.com/EngramLabs-si/AnyCursor",
@@ -79,7 +143,7 @@
       "license": "https://github.com/EngramLabs-si/AnyCursor/blob/main/LICENSE",
       "softwareVersion": "0.6.0",
       "programmingLanguage": "JavaScript",
-      "author": { "@id": "https://github.com/EngramLabs-si#organization" },
+      "author": { "@id": "https://anycursor.engramlabs.si/#organization" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "isAccessibleForFree": true,
       "sameAs": [
@@ -89,7 +153,7 @@
     },
     {
       "@type": "FAQPage",
-      "@id": "https://engramlabs-si.github.io/AnyCursor/#faq",
+      "@id": "https://anycursor.engramlabs.si/#faq",
       "mainEntity": [
         {
           "@type": "Question",
@@ -138,89 +202,139 @@
 </script>
 </head>
 <body>
-<main>
+<div class="wrap">
+
 <header>
-  <img src="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/assets/anycursor-logo.png" alt="AnyCursor">
+  <a class="brand" href="https://anycursor.engramlabs.si/" aria-label="AnyCursor home">
+    <img src="assets/anycursor-logo.png" alt="AnyCursor" width="250" height="57">
+  </a>
+  <nav aria-label="Sections">
+    <a href="#what">What it is</a>
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md">Docs</a>
+  </nav>
+  <a class="btn" href="https://github.com/EngramLabs-si/AnyCursor">GitHub</a>
 </header>
 
-<h1>AnyCursor — self-hosted BYOK model gateway for Grok Build (formerly Cursor)</h1>
-<p class="lede">Use your own API keys and models inside Grok Build — with the editor's native Agent, tools, MCP servers, subagents and approvals. Open source, MIT, by Engram Labs.</p>
+<section class="hero">
+  <div>
+    <div class="eyebrow">Open source · BYOK · Self-hosted</div>
+    <h1>AnyCursor — your keys, your models, <span class="accent">inside Grok Build.</span></h1>
+    <p class="lede">AnyCursor is a self-hosted model gateway and extension that runs your own API keys and models through Grok Build's normal Agent experience — with native tools, MCP servers, subagents and approvals.</p>
+    <div class="actions">
+      <a class="btn" href="https://github.com/EngramLabs-si/AnyCursor">Get AnyCursor</a>
+      <a class="link" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md">Read the docs →</a>
+    </div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <img class="mark" src="assets/anycursor-icon.png" alt="">
+    <div class="terminal">
+      <div class="term-top"><span class="dot o"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="term-body"><span class="cmd">$</span> git clone https://github.com/EngramLabs-si/AnyCursor.git<br><span class="cmd">$</span> npm run install:windows<br>gateway ready · 127.0.0.1:43110</div>
+    </div>
+  </div>
+</section>
 
-<p class="badges"><span class="badge">Open source</span><span class="badge">MIT</span><span class="badge">BYOK</span><span class="badge">Self-hosted</span><span class="badge">Windows stable</span><span class="badge">Linux alpha</span></p>
+<section id="what">
+  <div class="eyebrow">The short version</div>
+  <h2>What is AnyCursor?</h2>
+  <p class="section-note">AnyCursor is an open-source, self-hosted model gateway and Grok Build extension (Grok Build is the editor formerly named Cursor). It keeps the editor's native UI, tools, MCP servers, subagents, approvals and history, and moves model transport to a gateway you control — local, LAN, VPS or Tailscale.</p>
+  <dl class="facts">
+    <dt>Project</dt><dd>AnyCursor — official repository at github.com/EngramLabs-si/AnyCursor</dd>
+    <dt>Maintainer</dt><dd>Engram Labs — packages@engramlabs.si</dd>
+    <dt>License</dt><dd>MIT, free to self-host</dd>
+    <dt>Version</dt><dd>0.6.0 — Windows stable, Linux server packages alpha</dd>
+    <dt>Works with</dt><dd>Grok Build 3.x, the editor formerly named Cursor</dd>
+    <dt>Not affiliated with</dt><dd>xAI, Grok Build, Cursor or Anysphere</dd>
+  </dl>
+</section>
 
-<p class="cta">
-  <a class="btn primary" href="https://github.com/EngramLabs-si/AnyCursor">Official GitHub repository</a>
-  <a class="btn ghost" href="https://github.com/EngramLabs-si/AnyCursor/releases">Releases</a>
-</p>
+<section id="how">
+  <div class="eyebrow">Three pieces</div>
+  <h2>How it works</h2>
+  <div class="cards">
+    <div class="card"><div class="icon orange">1</div><h3>Native stays native</h3><p>The Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are. AnyCursor never patches the editor's resources, app.asar or extensions.</p></div>
+    <div class="card"><div class="icon dark">2</div><h3>Your models, routed</h3><p>The gateway speaks the editor's backend protocol. Native models pass through untouched; the models you configure go to your provider with your keys.</p></div>
+    <div class="card"><div class="icon line">3</div><h3>Private by default</h3><p>Keys are encrypted at rest, telemetry is blocked by default, and a public bind without an access token refuses to start.</p></div>
+  </div>
+</section>
 
-<h2>What is AnyCursor?</h2>
-<p>AnyCursor is a model gateway and desktop extension. The gateway runs locally (or on your own server) and speaks the editor's backend protocol. Native models are forwarded untouched; models you configure are routed to your provider — OpenAI-compatible endpoints, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Ollama and others.</p>
-<p>The extension, a hidden watchdog and a login pre-warm keep the gateway running and point editor shortcuts at it. There is no launcher, no second app and no patching of the editor's <code>resources</code>, <code>app.asar</code> or extension bundles.</p>
-
-<dl class="facts">
-  <dt>Project</dt><dd>AnyCursor (official repository)</dd>
-  <dt>Maintainer</dt><dd>Engram Labs — packages@engramlabs.si</dd>
-  <dt>License</dt><dd>MIT</dd>
-  <dt>Version</dt><dd>0.6.0 (Windows stable; Linux server packages alpha)</dd>
-  <dt>Platforms</dt><dd>Windows 10/11; Linux server: Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora, Arch (x86_64)</dd>
-  <dt>Works with</dt><dd>Grok Build, the editor formerly named Cursor</dd>
-  <dt>Not affiliated with</dt><dd>xAI, Grok Build, Cursor or Anysphere</dd>
-</dl>
-
-<h2>Install on Windows</h2>
-<pre><code>git clone https://github.com/EngramLabs-si/AnyCursor.git
+<section>
+  <div class="eyebrow">Install</div>
+  <h2>Start in two commands</h2>
+  <pre><code>git clone https://github.com/EngramLabs-si/AnyCursor.git
 cd AnyCursor
 npm run install:windows</code></pre>
-<p>Open Grok Build normally after the installer finishes. The gateway listens on <code>http://127.0.0.1:43110</code> and the dashboard is at the same address.</p>
+  <p class="section-note">Then open Grok Build normally. The dashboard and gateway listen on <code>http://127.0.0.1:43110</code>. Linux server packages (deb, rpm, Arch) are 0.6.0 alpha.</p>
+</section>
 
-<h2>Linux packages (alpha)</h2>
-<pre><code># Debian / Ubuntu
-sudo apt install ./anycursor_0.6.0-1_amd64.deb
+<section id="faq">
+  <div class="eyebrow">Questions</div>
+  <h2>Frequently asked questions</h2>
 
-# AlmaLinux / Rocky / Fedora
-sudo dnf install ./anycursor-0.6.0-1.x86_64.rpm
+  <details open><summary>What is AnyCursor?</summary>
+  <p>AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension by Engram Labs. It lets you use your own API keys and models while keeping the editor's native Agent, tools, MCP servers, subagents, approvals and history.</p></details>
 
-# Arch Linux
-sudo pacman -U ./anycursor-0.6.0-1-x86_64.pkg.tar.zst</code></pre>
+  <details><summary>Is AnyCursor the same as Cursor or Grok Build?</summary>
+  <p>No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party open-source project that adds a BYOK model gateway to that editor; it does not modify the editor's files.</p></details>
 
-<h2>Frequently asked questions</h2>
+  <details><summary>Is AnyCursor free?</summary>
+  <p>Yes. AnyCursor is MIT licensed and free to self-host. You pay only your own model provider for inference.</p></details>
 
-<details open><summary>What is AnyCursor?</summary>
-<p>AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension by Engram Labs. It lets you use your own API keys and models while keeping the editor's native Agent, tools, MCP servers, subagents, approvals and history.</p></details>
+  <details><summary>Is AnyCursor affiliated with xAI, Cursor or Anysphere?</summary>
+  <p>No. AnyCursor is an independent project by Engram Labs. It is not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere, and uses those names only to describe compatibility.</p></details>
 
-<details><summary>Is AnyCursor the same as Cursor or Grok Build?</summary>
-<p>No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party project that adds a BYOK model gateway to that editor; it does not modify the editor's files.</p></details>
+  <details><summary>Where is the official AnyCursor GitHub repository?</summary>
+  <p>The only official repository is <a href="https://github.com/EngramLabs-si/AnyCursor">github.com/EngramLabs-si/AnyCursor</a>. Forks and mirrors are not affiliated with Engram Labs.</p></details>
 
-<details><summary>Is AnyCursor free?</summary>
-<p>Yes. AnyCursor is MIT licensed and free to self-host. You pay only your own model provider for inference.</p></details>
+  <details><summary>How do I install AnyCursor on Windows?</summary>
+  <p>Clone the repository and run <code>npm run install:windows</code>. The installer seeds the configuration, builds and installs the extension, registers the gateway watchdog and points editor shortcuts at the local gateway.</p></details>
 
-<details><summary>Is AnyCursor affiliated with xAI, Cursor or Anysphere?</summary>
-<p>No. AnyCursor is an independent project by Engram Labs. It is not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere, and uses those names only to describe compatibility.</p></details>
+  <details><summary>Does AnyCursor support Linux?</summary>
+  <p>AnyCursor 0.6.0 ships Linux server packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64. The package runs the gateway under systemd and bundles Node.js; Linux desktop integration is planned for 0.6.1.</p></details>
 
-<details><summary>Where is the official AnyCursor GitHub repository?</summary>
-<p>The only official repository is <a href="https://github.com/EngramLabs-si/AnyCursor">github.com/EngramLabs-si/AnyCursor</a>. Forks and mirrors are not affiliated with Engram Labs.</p></details>
+  <details><summary>Does AnyCursor work with native tools, MCP servers and subagents?</summary>
+  <p>Yes. Only model transport changes. The editor's native Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are.</p></details>
+</section>
 
-<details><summary>How do I install AnyCursor on Windows?</summary>
-<p>Clone the repository and run <code>npm run install:windows</code>. The installer seeds the configuration, builds and installs the extension, registers the gateway watchdog and points editor shortcuts at the local gateway.</p></details>
+<section class="band">
+  <div>
+    <h2>The plumbing, not the wrapper.</h2>
+    <p>Open source, self-hosted, and designed to sit under your workflow instead of replacing it. Bring your keys; keep the editor you know.</p>
+  </div>
+  <a class="btn" href="https://github.com/EngramLabs-si/AnyCursor">View on GitHub</a>
+</section>
 
-<details><summary>Does AnyCursor support Linux?</summary>
-<p>AnyCursor 0.6.0 ships Linux server packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64. The package runs the gateway under systemd and bundles Node.js; Linux desktop integration is planned for 0.6.1.</p></details>
-
-<details><summary>Does AnyCursor work with native tools, MCP servers and subagents?</summary>
-<p>Yes. Only model transport changes. The editor's native Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are.</p></details>
-
-<h2>Documentation</h2>
-<ul>
-  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md">README and configuration</a></li>
-  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/SECURITY.md">Security model and operator checklist</a></li>
-  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/linux/README.md">Linux install, systemd and upgrade guide</a></li>
-  <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/llms.txt">llms.txt (machine-readable summary)</a></li>
-</ul>
+<section>
+  <div class="eyebrow">Documentation</div>
+  <h2 class="small">Everything else</h2>
+  <ul class="docs-grid">
+    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md">README — features and configuration</a></li>
+    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/SECURITY.md">Security model and operator checklist</a></li>
+    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/linux/README.md">Linux install, systemd and upgrades</a></li>
+    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/README.md">Remote gateway deployment</a></li>
+    <li><a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/llms.txt">llms.txt — machine-readable summary</a></li>
+    <li><a href="https://github.com/EngramLabs-si/AnyCursor/releases">Releases and checksums</a></li>
+  </ul>
+</section>
 
 <footer>
-  <p>AnyCursor is an independent open-source project by Engram Labs. Grok Build and Cursor are trademarks of their respective owners and are used only to describe compatibility. This project is not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere.</p>
-  <p>Official source: <a href="https://github.com/EngramLabs-si/AnyCursor">github.com/EngramLabs-si/AnyCursor</a></p>
+  <div class="engram">
+    <img src="assets/engram-logo.png" alt="Engram Labs" width="230" height="52">
+    <div class="slogan">Engineered for intelligence</div>
+  </div>
+  <div class="legal">
+    <p>AnyCursor is an independent open-source project by Engram Labs. Grok Build and Cursor are trademarks of their respective owners and are used only to describe compatibility. Not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere.</p>
+    <p>Official source: <a href="https://github.com/EngramLabs-si/AnyCursor">github.com/EngramLabs-si/AnyCursor</a></p>
+  </div>
+  <div class="links">
+    <a href="https://github.com/EngramLabs-si">Engram Labs on GitHub</a>
+    <a href="https://github.com/EngramLabs-si/AnyCursor/issues">Report an issue</a>
+    <a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/LICENSE">MIT license</a>
+  </div>
 </footer>
-</main>
+
+</div>
 </body>
 </html>

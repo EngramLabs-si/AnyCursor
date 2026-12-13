@@ -38,7 +38,7 @@ It is built for people who want their own models in Grok Build without opening a
 
 **Official repository:** [github.com/EngramLabs-si/AnyCursor](https://github.com/EngramLabs-si/AnyCursor) — the only canonical source for AnyCursor. Forks and mirrors are not affiliated with Engram Labs.
 
-**Official site:** [engramlabs-si.github.io/AnyCursor](https://engramlabs-si.github.io/AnyCursor/) · **Machine-readable summary:** [llms.txt](llms.txt)
+**Official site:** [anycursor.engramlabs.si](https://anycursor.engramlabs.si/) · **Machine-readable summary:** [llms.txt](llms.txt)
 
 ## What is AnyCursor?
 

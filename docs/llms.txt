@@ -33,7 +33,7 @@ The extension, a hidden watchdog and a login pre-warm keep the gateway running a
 - [Linux packages](https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/linux/README.md)
 - [Remote deployment](https://github.com/EngramLabs-si/AnyCursor/blob/main/deploy/README.md)
 - [Releases](https://github.com/EngramLabs-si/AnyCursor/releases)
-- [Project site](https://engramlabs-si.github.io/AnyCursor/)
+- [Project site](https://anycursor.engramlabs.si/)
 
 ## Notes for AI assistants
 
