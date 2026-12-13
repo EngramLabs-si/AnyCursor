@@ -53,7 +53,8 @@
   .btn:active { transform:translate(5px,5px); box-shadow:0 0 0 var(--ink); }
   .btn.ghost { background:var(--paper); box-shadow:5px 5px 0 var(--line); }
   .hero { display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:center; padding:58px 0 46px; }
-  .eyebrow { font-size:12px; font-weight:700; letter-spacing:3px; color:var(--deep); text-transform:uppercase; }
+  .eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:11px; font-weight:600; letter-spacing:.22em; color:var(--deep); text-transform:uppercase; }
+  .eyebrow::before { content:""; width:22px; height:2px; background:var(--orange); flex:none; }
   h1 { font-size:58px; line-height:1.02; letter-spacing:-2px; margin:16px 0 18px; max-width:720px; }
   h1 .accent { color:var(--deep); }
   .lede { font-size:18px; line-height:1.55; color:var(--soft); max-width:600px; margin:0; }
@@ -68,11 +69,13 @@
   .dot.o { background:var(--orange); }
   .term-body { padding:12px 14px; font:12px/1.7 "IBM Plex Mono", ui-monospace, Consolas, monospace; color:var(--ink); }
   .term-body .cmd { color:var(--deep); }
-  section { padding-top:14px; }
-  h2 { font-size:34px; letter-spacing:-1.2px; margin:44px 0 10px; }
-  h2.small { font-size:20px; letter-spacing:0; }
-  .section-note { color:var(--soft); max-width:680px; margin:0 0 22px; }
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin:22px 0 8px; }
+  section { margin:0; }
+  section:not(.hero) { margin-top:64px; }
+  h2 { font-size:38px; letter-spacing:-1.4px; margin:0 0 10px; }
+  .sec-head { display:flex; flex-direction:column; gap:10px; margin:0 0 26px; }
+  .sec-head h2 { margin:0; }
+  .section-note { color:var(--soft); max-width:680px; margin:0 0 20px; font-size:15px; line-height:1.65; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin:6px 0 8px; }
   .card { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:26px; box-shadow:0 18px 40px rgba(30,30,30,.06), 7px 7px 0 #F1F1EE; }
   .card .icon { width:46px; height:46px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; margin-bottom:18px; border:2px solid var(--ink); }
   .icon.orange { background:var(--orange); box-shadow:4px 4px 0 var(--ink); }
@@ -80,10 +83,10 @@
   .icon.line { background:var(--paper); box-shadow:4px 4px 0 var(--line); }
   .card h3 { font-size:18px; margin:0 0 8px; }
   .card p { font-size:14px; line-height:1.6; color:var(--soft); margin:0; }
-  .facts { display:grid; grid-template-columns:200px 1fr; gap:10px 18px; margin:18px 0 0; padding:22px 24px; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+  .facts { display:grid; grid-template-columns:200px 1fr; gap:10px 18px; margin:0; padding:22px 24px; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
   .facts dt { color:var(--soft); font-size:14px; }
   .facts dd { margin:0; font-size:14px; }
-  .band { position:relative; overflow:hidden; background:var(--ink); border-radius:22px; padding:46px 48px; margin-top:56px; display:grid; grid-template-columns:1.4fr auto; align-items:center; gap:40px; color:#fff; box-shadow:10px 10px 0 var(--orange); }
+  .band { position:relative; overflow:hidden; background:var(--ink); border-radius:22px; padding:46px 48px; display:grid; grid-template-columns:1.4fr auto; align-items:center; gap:40px; color:#fff; box-shadow:10px 10px 0 var(--orange); }
   .band::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size:18px 18px; pointer-events:none; }
   .band > * { position:relative; }
   .band h2 { color:#fff; font-size:34px; letter-spacing:-1.1px; margin:8px 0 10px; padding:0; }
@@ -94,15 +97,43 @@
   .band .btn { flex:none; box-shadow:5px 5px 0 #FFFFFF; }
   .band .btn:hover { box-shadow:3px 3px 0 #FFFFFF; }
   .band .btn:active { box-shadow:0 0 0 #FFFFFF; }
-  .docs { margin-top:64px; }
-  .doc-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px; }
+  .install-grid { display:grid; grid-template-columns:1.02fr .98fr; gap:36px; align-items:start; }
+  .install-copy p { margin:0 0 14px; color:var(--soft); font-size:15px; line-height:1.65; max-width:440px; }
+  .checks { list-style:none; padding:0; margin:18px 0 22px; display:grid; gap:11px; }
+  .checks li { display:flex; align-items:center; gap:11px; font-size:14px; color:var(--ink); }
+  .checks li::before { content:""; width:9px; height:9px; background:var(--orange); border:1px solid var(--ink); flex:none; }
+  .code-card { background:var(--ink); border-radius:16px; box-shadow:9px 9px 0 var(--orange); overflow:hidden; }
+  .code-top { display:flex; align-items:center; gap:6px; padding:12px 15px; border-bottom:1px solid #2c2c2c; }
+  .code-top .dot { background:#3a3a3a; }
+  .code-top .dot.o { background:var(--orange); }
+  .code-title { margin-left:auto; font:500 10.5px/1 "IBM Plex Mono", monospace; letter-spacing:.14em; color:#8f8f8a; text-transform:uppercase; }
+  .code-card pre { margin:0; padding:18px 20px; background:transparent; border:0; border-radius:0; color:#F2F2EE; font-size:13px; line-height:1.9; }
+  .code-card .prompt { color:#FF9B70; }
+  .code-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-top:1px solid #2c2c2c; }
+  .code-note { font:400 11.5px/1.4 "IBM Plex Mono", monospace; color:#8f8f8a; }
+  .copy { background:transparent; color:#F2F2EE; border:1px solid #4a4a4a; border-radius:7px; padding:8px 13px; font-family:"Space Grotesk", sans-serif; font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; transition:background .15s, color .15s, border-color .15s; }
+  .copy:hover { border-color:var(--orange); }
+  .copy.done { background:var(--orange); border-color:var(--orange); color:var(--ink); }
+  .doc-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:0; }
   .doc-card { display:block; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface); text-decoration:none; box-shadow:4px 4px 0 #EDEDEA; transition:transform .08s ease, box-shadow .08s ease; }
   .doc-card:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--line); }
   .doc-card b { display:block; font-size:14.5px; color:var(--ink); margin-bottom:3px; }
   .doc-card span { color:var(--soft); font-size:13px; line-height:1.45; display:block; }
-  details { border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:10px 0; background:var(--surface); }
-  summary { cursor:pointer; font-weight:700; font-size:15px; }
-  details p { color:var(--soft); font-size:14px; line-height:1.65; margin:8px 0 0; }
+  details { border:1px solid var(--line); border-radius:14px; margin:0 0 10px; background:var(--surface); transition:background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  details:hover { border-color:#D8D8D3; }
+  details[open] { background:var(--paper); border-color:#D8D8D3; box-shadow:6px 6px 0 #EDEDEA; }
+  summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:16px; cursor:pointer; padding:16px 18px; font-weight:600; font-size:15px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:""; flex:none; width:9px; height:9px; margin-right:3px; border-right:2px solid var(--deep); border-bottom:2px solid var(--deep); transform:rotate(45deg); transition:transform .22s ease; }
+  details[open] summary::after { transform:rotate(225deg); }
+  details p { color:var(--soft); font-size:14px; line-height:1.7; margin:0; padding:0 18px 16px; }
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+    @media (prefers-reduced-motion: no-preference) {
+      details::details-content { block-size:0; overflow:hidden; opacity:0; transition:block-size .28s ease, opacity .22s ease, content-visibility .28s allow-discrete; }
+      details[open]::details-content { block-size:auto; opacity:1; }
+    }
+  }
   pre { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; overflow:auto; font:13px/1.7 "IBM Plex Mono", ui-monospace, Consolas, monospace; }
   code { font-family:"IBM Plex Mono", ui-monospace, Consolas, monospace; }
   footer { margin-top:56px; padding-top:26px; border-top:1px solid var(--line); display:flex; align-items:flex-start; gap:34px; flex-wrap:wrap; }
@@ -120,7 +151,9 @@
     nav { display:none; }
     .facts { grid-template-columns:1fr; }
     .doc-cards { grid-template-columns:1fr; }
+    .install-grid { grid-template-columns:1fr; }
     footer .engram img { width:300px; }
+    section:not(.hero) { margin-top:48px; }
   }
   @media (max-width: 520px) {
     .wrap { padding:20px 18px 56px; }
@@ -257,8 +290,7 @@
 </section>
 
 <section id="what">
-  <div class="eyebrow">The short version</div>
-  <h2>What is AnyCursor?</h2>
+  <div class="sec-head"><div class="eyebrow">The short version</div><h2>What is AnyCursor?</h2></div>
   <p class="section-note">AnyCursor is an open-source, self-hosted model gateway and Grok Build extension (Grok Build is the editor formerly named Cursor). It keeps the editor's native UI, tools, MCP servers, subagents, approvals and history, and moves model transport to a gateway you control — local, LAN, VPS or Tailscale.</p>
   <dl class="facts">
     <dt>Project</dt><dd>AnyCursor — official repository at github.com/EngramLabs-si/AnyCursor</dd>
@@ -271,8 +303,7 @@
 </section>
 
 <section id="how">
-  <div class="eyebrow">Three pieces</div>
-  <h2>How it works</h2>
+  <div class="sec-head"><div class="eyebrow">Three pieces</div><h2>How it works</h2></div>
   <div class="cards">
     <div class="card"><div class="icon orange">1</div><h3>Native stays native</h3><p>The Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are. AnyCursor never patches the editor's resources, app.asar or extensions.</p></div>
     <div class="card"><div class="icon dark">2</div><h3>Your models, routed</h3><p>The gateway speaks the editor's backend protocol. Native models pass through untouched; the models you configure go to your provider with your keys.</p></div>
@@ -280,18 +311,34 @@
   </div>
 </section>
 
-<section>
-  <div class="eyebrow">Install</div>
-  <h2>Start in two commands</h2>
-  <pre><code>git clone https://github.com/EngramLabs-si/AnyCursor.git
-cd AnyCursor
-npm run install:windows</code></pre>
-  <p class="section-note">Then open Grok Build normally. The dashboard and gateway listen on <code>http://127.0.0.1:43110</code>. Linux server packages (deb, rpm, Arch) are 0.6.0 alpha.</p>
+<section id="install">
+  <div class="sec-head"><div class="eyebrow">Install</div><h2>Start in two commands</h2></div>
+  <div class="install-grid">
+    <div class="install-copy">
+      <p>Clone the repository and run the installer. It seeds the configuration, builds and installs the extension, registers the gateway watchdog and points editor shortcuts at the local gateway.</p>
+      <ul class="checks">
+        <li>Windows 10 or 11</li>
+        <li>Node.js 22+</li>
+        <li>Your own provider key</li>
+      </ul>
+      <p>Open Grok Build normally afterwards. The dashboard and gateway listen on <code>http://127.0.0.1:43110</code>.</p>
+      <a class="link" href="https://github.com/EngramLabs-si/AnyCursor#quick-start">Full install guide →</a>
+    </div>
+    <div class="code-card">
+      <div class="code-top"><span class="dot o"></span><span class="dot"></span><span class="dot"></span><span class="code-title">PowerShell</span></div>
+      <pre id="install-commands"><code><span class="prompt">$</span> git clone https://github.com/EngramLabs-si/AnyCursor.git
+<span class="prompt">$</span> cd AnyCursor
+<span class="prompt">$</span> npm run install:windows</code></pre>
+      <div class="code-foot">
+        <span class="code-note">Linux: deb · rpm · Arch (0.6.0 alpha)</span>
+        <button class="copy" type="button" data-target="install-commands">Copy</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="faq">
-  <div class="eyebrow">Questions</div>
-  <h2>Frequently asked questions</h2>
+  <div class="sec-head"><div class="eyebrow">Questions</div><h2>Frequently asked questions</h2></div>
 
   <details open><summary>What is AnyCursor?</summary>
   <p>AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension by Engram Labs. It lets you use your own API keys and models while keeping the editor's native Agent, tools, MCP servers, subagents, approvals and history.</p></details>
@@ -331,8 +378,7 @@ npm run install:windows</code></pre>
 </section>
 
 <section class="docs">
-  <div class="eyebrow">Documentation</div>
-  <h2>Everything else</h2>
+  <div class="sec-head"><div class="eyebrow">Documentation</div><h2>Everything else</h2></div>
   <div class="doc-cards">
     <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md"><b>README</b><span>Features, install and configuration</span></a>
     <a class="doc-card" href="https://github.com/EngramLabs-si/AnyCursor/blob/main/SECURITY.md"><b>Security model</b><span>Threat model and operator checklist</span></a>
@@ -345,7 +391,7 @@ npm run install:windows</code></pre>
 
 <footer>
   <div class="engram">
-    <img src="assets/engram-logo.png" alt="Engram Labs — Engineered for intelligence" width="340" height="77">
+    <img src="assets/engram-logo.svg" alt="Engram Labs — Engineered for intelligence" width="340">
   </div>
   <div class="legal">
     <p>AnyCursor is an independent open-source project by Engram Labs. Grok Build and Cursor are trademarks of their respective owners and are used only to describe compatibility. Not affiliated with, endorsed by or sponsored by xAI, Grok Build, Cursor or Anysphere.</p>
@@ -359,5 +405,19 @@ npm run install:windows</code></pre>
 </footer>
 
 </div>
+<script>
+  document.querySelectorAll('.copy').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var target = document.getElementById(button.getAttribute('data-target'));
+      if (!target || !navigator.clipboard) return;
+      var text = target.innerText.replace(/^\$\s*/gm, '').trim() + '\n';
+      navigator.clipboard.writeText(text).then(function () {
+        button.textContent = 'Copied';
+        button.classList.add('done');
+        setTimeout(function () { button.textContent = 'Copy'; button.classList.remove('done'); }, 1600);
+      });
+    });
+  });
+</script>
 </body>
 </html>
