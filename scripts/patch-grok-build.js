@@ -159,6 +159,9 @@ const CATALOG = `;(function(){ /* anycursor-catalog */
           if(limits)md+="\\n\\n"+limits;
           if(effortLabel)md+="\\n\\n*Version: "+effortLabel+" effort*";
           addMarkdown(markdown,md);
+          // Same shape the engine builds for its own models: the model name in
+          // the normal colour, the active effort muted.
+          if(effortLabel)markdown[variantName]=[{tag:"p",children:[display+" ",{tag:"span",style:{color:"var(--cursor-text-tertiary)"},children:[effortLabel]}]}];
           var tip={primaryText:"",secondaryText:"",secondaryWarningText:false,icon:"",tertiaryText:"",tertiaryTextUrl:"",markdownContent:md};
           if(isDefault)defaultTip=tip;
           variants.push({
