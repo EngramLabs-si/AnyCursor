@@ -33,6 +33,7 @@ const discovered = require('./discovered');
 const modelsDev = require('../catalog/models-dev');
 const auth = require('./auth');
 const access = require('./access');
+const privateInference = require('./private-inference');
 
 const argv = process.argv.slice(2);
 function arg(name, fallback) {
@@ -1149,6 +1150,16 @@ function handleLocal(req, res) {
   }
 
   const principal = access.principal(req, url, options, currentConfig());
+  if (pathname.startsWith('/v1/')) {
+    privateInference.handle(req, res, {
+      pathname,
+      allowed: access.can(principal, 'run', 'inference'),
+      config: currentConfig(),
+      registry,
+      prepare: prepareInferenceModel,
+    }).catch(() => {});
+    return true;
+  }
   if (principal.role === 'anonymous') {
     auditAccess(req, principal, 'read', 'session', false, 401);
     if (pathname.startsWith('/api/')) {
