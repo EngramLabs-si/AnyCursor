@@ -83,7 +83,7 @@
     font-family: var(--mono); font-size: 11px; line-height: 1.5; color: var(--ink-2);
     border: 1px solid var(--line-2); border-radius: 6px; background: #fff; font-variant-numeric: tabular-nums;
   }
-  .nav-item.active .n { background: var(--orange); border-color: var(--ink); color: var(--ink); }
+  .nav-item.active .n { background: var(--orange); border-color: var(--ink); color: #fff; }
   .nav-item .tag-new {
     margin-left: 6px; padding: 1px 5px; border-radius: 8px;
     background: #fdf3de; color: #8a5c00;
@@ -204,7 +204,7 @@
 
   .avatar {
     width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center;
-    background: var(--orange); color: var(--ink); border: 2px solid var(--ink);
+    background: var(--orange); color: #fff; border: 2px solid var(--ink);
     font-family: var(--display); font-size: 12.5px; font-weight: 700; letter-spacing: .01em;
     box-shadow: 3px 3px 0 var(--ink);
   }
@@ -246,7 +246,7 @@
   .pill svg { width: 15px; height: 15px; color: #8c929b; }
   .pill.accent { color: var(--blue); border-color: #ffd9c7; }
   .pill.accent:hover { background: #fff8f4; }
-  .pill.primary { background: var(--orange); border: 2px solid var(--ink); color: var(--ink); font-weight: 700; box-shadow: 3px 3px 0 var(--ink); }
+  .pill.primary { background: var(--orange); border: 2px solid var(--ink); color: #fff; font-weight: 700; box-shadow: 3px 3px 0 var(--ink); }
   .pill.primary:hover { background: #ff6a26; transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--ink); }
   .pill select {
     appearance: none; border: 0; background: transparent; font: inherit; color: inherit;
@@ -263,8 +263,8 @@
   .stat + .stat { padding-left: 26px; border-left: 1px solid var(--line); }
   .stat .k { font-size: 12.5px; color: var(--ink-2); }
   .stat .v {
-    margin-top: 8px; font-family: var(--display); font-size: 42px; font-weight: 700; letter-spacing: -.04em;
-    line-height: 1.02; font-variant-numeric: tabular-nums;
+    margin-top: 8px; font-family: var(--display); font-size: clamp(30px, 2.7vw, 38px); font-weight: 700; letter-spacing: -.04em;
+    line-height: 1.02; font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .stat .f { margin-top: 5px; font-size: 12px; color: var(--muted); }
   .flow-wrap { padding-left: 26px; border-left: 1px solid var(--line); }
@@ -519,7 +519,7 @@
   }
   .btn:hover { background: var(--softo); box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
   .btn.primary {
-    background: var(--orange); border: 2px solid var(--ink); color: var(--ink);
+    background: var(--orange); border: 2px solid var(--ink); color: #fff;
     font-weight: 700; box-shadow: 4px 4px 0 var(--ink);
   }
   .btn.primary:hover { background: #ff6a26; transform: translate(1px, 1px); box-shadow: 3px 3px 0 var(--ink); }
@@ -596,6 +596,27 @@
   .raw-foot kbd {
     padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line-2); background: #fff;
     font-family: var(--mono); font-size: 10.5px; color: var(--ink-2);
+  }
+
+  /* Scrollbars: quiet rounded thumbs on paper, dark thumb on the code card.
+     Chromium uses the ::-webkit- rules; Firefox falls back to the standard
+     properties, which would disable the webkit ones if set unconditionally. */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: #cfcfc9; border-radius: 999px; border: 2px solid transparent; background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-2); background-clip: content-box; }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  #raw-json::-webkit-scrollbar { width: 12px; }
+  #raw-json::-webkit-scrollbar-thumb {
+    background: #56504a; border-radius: 999px; border: 3px solid transparent; background-clip: content-box;
+  }
+  #raw-json::-webkit-scrollbar-thumb:hover { background: var(--orange); background-clip: content-box; }
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-width: thin; scrollbar-color: #cfcfc9 transparent; }
+    #raw-json { scrollbar-width: thin; scrollbar-color: #56504a transparent; }
   }
 
   /* ---------------- floating save ---------------- */
