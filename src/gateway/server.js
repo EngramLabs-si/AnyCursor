@@ -965,7 +965,40 @@ function statusPayload(principal = null) {
     usage: usage.snapshot(),
     discovered: discovered.snapshot(),
     privacy: privacy.snapshot(config),
+    client: clientState(config),
     clientAlert: clientAlert(),
+  };
+}
+
+// Grok Build 3.34 ignores --test-backend-url and reads the private-inference
+// config instead, so report which path is set up and when the client patches
+// that make it work were last applied.
+function clientState(config) {
+  const toml = path.join(DATA_DIR, 'grok-build-private-inference.toml');
+  let models = 0;
+  let gatewayUrl = '';
+  try {
+    const text = fs.readFileSync(toml, 'utf8');
+    models = (text.match(/^\[model\./gm) || []).length;
+    const base = text.match(/^base_url\s*=\s*"([^"]+)"/m);
+    gatewayUrl = base ? base[1] : '';
+  } catch (_) {
+    // not configured: the client uses a launch flag or nothing
+  }
+  let patchedAt = '';
+  try {
+    // The watchdog writes this through PowerShell, which adds a BOM.
+    const state = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'state', 'grok-build-patch.json'), 'utf8').replace(/^\uFEFF/, ''));
+    patchedAt = String(state.appliedAt || '');
+  } catch (_) {
+    // the watchdog has not run the patcher on this host yet
+  }
+  const flag = !!(config && config.cursor && config.cursor.backendUrl);
+  return {
+    routing: gatewayUrl ? 'private-inference' : (flag ? 'launch-flag' : 'none'),
+    gatewayUrl,
+    models,
+    patchedAt,
   };
 }
 
