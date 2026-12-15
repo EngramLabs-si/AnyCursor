@@ -970,6 +970,38 @@ function statusPayload(principal = null) {
   };
 }
 
+// Fonts and the product logo live next to index.html. Only those flat file
+// names are served; anything with a different shape or extension is left to
+// the other routes (and cannot escape PUBLIC_DIR).
+const DASHBOARD_ASSET = /^\/((?:fonts\/)?[A-Za-z0-9_-]+\.(?:woff2|png|svg|ico))$/;
+const ASSET_TYPES = {
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+};
+
+function serveDashboardAsset(pathname, res, headOnly) {
+  const match = DASHBOARD_ASSET.exec(pathname);
+  if (!match) return false;
+  const file = path.resolve(PUBLIC_DIR, match[1]);
+  if (!file.startsWith(path.resolve(PUBLIC_DIR) + path.sep)) return false;
+  let body;
+  try {
+    body = fs.readFileSync(file);
+  } catch (_) {
+    return false;
+  }
+  const type = ASSET_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  res.writeHead(200, {
+    'content-type': type,
+    'cache-control': 'public, max-age=3600',
+    'content-length': body.length,
+  });
+  if (!headOnly) res.end(body); else res.end();
+  return true;
+}
+
 // Grok Build 3.34 ignores --test-backend-url and reads the private-inference
 // config instead, so report which path is set up and when the client patches
 // that make it work were last applied.
@@ -1414,6 +1446,7 @@ function handleLocal(req, res) {
     res.writeHead(204); res.end();
     return true;
   }
+  if (serveDashboardAsset(pathname, res, headOnly)) return true;
   if (pathname === '/' || pathname === '/index.html') {
     if (!guard('read', 'dashboard')) return true;
     let body;
