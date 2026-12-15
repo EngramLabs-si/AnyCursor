@@ -135,7 +135,7 @@ With both left empty, AnyCursor handles routing and native tools, MCP servers, s
 
 If you do configure a Grok Build key or override URL, Grok Build can refuse first-party models with "This model does not support custom API keys". That is Grok Build's key mode, not an AnyCursor error. Configure providers and models in the AnyCursor dashboard instead; the two paths are independent.
 
-Manual routing, only if you skip shortcut patching: launch Grok Build with `--test-backend-url http://127.0.0.1:43110`, or run **AnyCursor: Repair Grok Build Shortcuts**. Nothing else needs to change in Grok Build.
+Manual routing, only if you skip shortcut patching: on Grok Build 3.33 and older launch it with `--test-backend-url http://127.0.0.1:43110`, or run **AnyCursor: Repair Grok Build Shortcuts**. On 3.34 and newer that flag is ignored; the private-inference config below is what routes requests.
 
 ## Linux (0.6.0)
 
@@ -379,21 +379,40 @@ Grok Build 3.x has two surfaces:
 | Agent Window (glass, default) | No — Grok Build scans a fixed allowlist of its own extensions | Yes | No |
 | IDE window (`Cursor.exe --classic`) | Yes | Yes | Yes |
 
-Models work in both because Grok Build calls the gateway for `AvailableModels` and `RunInference` regardless of the window. The gateway is a normal background process, not an extension: the watchdog task starts it at login and restarts it within seconds if it exits. Nothing needs to be activated first.
+Models work in both: the Agent Window reads them from the private-inference config AnyCursor writes, and the IDE window asks the gateway directly. The gateway is a normal background process, not an extension: the watchdog task starts it at login and restarts it within seconds if it exits. Nothing needs to be activated first.
 
 Open an IDE window when you want the status bar item, `AnyCursor: Doctor`, or the other commands. Shortcuts keep opening the Agent Window, and that is fine.
 
 ### About `--test-backend-url`
 
-This is Grok Build's own internal switch for pointing the desktop app at another backend. Grok Build exposes no public alternative. AnyCursor keeps shortcuts pointed at `Cursor.exe` with this flag instead of routing users through a separate launcher.
+This is Grok Build's own internal switch for pointing the desktop app at another backend. Up to 3.33 it worked in release builds; **3.34.23 ignores it** and logs `Ignoring '--test-backend-url': it works only in development builds.` AnyCursor still keeps the flag on shortcuts for older builds, but from 3.34 on the gateway is reached through Grok Build's private-inference transport instead (see below).
+
+### Grok Build 3.34 and the private-inference path
+
+From 3.34 Grok Build can talk to an OpenAI-compatible endpoint without the launch flag. AnyCursor writes that endpoint as a private-inference config and applies a small, reversible client patch so the release build accepts it:
+
+- `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` lists the gateway (`/v1`, `responses` backend) and every enabled AnyCursor model with its context window. Select the model in Grok Build's picker; it is sent to the gateway as-is.
+- `scripts/patch-grok-build.js` patches two bundled files: the Molten engine (`molten\dist\engine\engine.cjs`) and the agent-host daemon (`...\cursor-agent-host\...\daemon.cjs`). It makes the engine accept private inference without a paid team, unlocks the model picker, feeds the picker the models from the config instead of Cursor's account catalog, and admits each run locally instead of asking Cursor's account server for usage.
+- Every patched file is copied to `%LOCALAPPDATA%\AnyCursor\backups\grok-build\` before the first write. `node scripts/patch-grok-build.js --restore` puts the originals back, and `--check` reports what is applied.
+
+Run it yourself at any time:
+
+```powershell
+node scripts/patch-grok-build.js            # apply (default)
+node scripts/patch-grok-build.js --check    # report
+node scripts/patch-grok-build.js --restore  # put the originals back
+```
+
+A patched engine is loaded the next time Grok Build starts. If Grok Build is updated with a build whose internals moved, the script says which patch no longer matched instead of writing a broken file.
 
 ### Grok Build updates and telemetry
 
 Grok Build updates itself several times a week. AnyCursor is built so an update cannot quietly break it:
 
-- **No client patching.** AnyCursor never edits `Cursor.exe`, `app.asar`, Electron bundles or the installed extension. It starts Grok Build with `--test-backend-url` on a normal shortcut and runs the gateway as a separate background service. An update replaces Grok Build's own files, not the shortcut flag or the gateway.
-- **Shortcut guard.** The hidden **AnyCursor Gateway Watchdog** checks every minute. It repairs Desktop, Start Menu and taskbar shortcuts when Grok Build's version changes or a shortcut loses the flag. It also checks the running `Cursor.exe` command line: if Grok Build was launched without the flag it repairs the shortcuts, shows a Windows notification, writes an alert, and the dashboard shows a warning asking you to restart Grok Build. A running process cannot pick up a new launch flag. The check runs inside the watchdog's windowless executable, so no console window appears.
-- **One assumption.** `--test-backend-url` is Grok Build's internal switch. If a future Grok Build release removes it, AnyCursor cannot force routing from inside the client; the fix has to be a new transport path. Shortcut repair fails visibly rather than pretending to work.
+- **Small, reversible client patch.** From 3.34 AnyCursor patches two bundled JavaScript files (the Molten engine and the agent-host daemon) as described above. Nothing else is touched: not `Cursor.exe`, not `app.asar`, not the installed extension. Originals are backed up first and restored with `--restore`.
+- **Watchdog re-applies it.** The hidden **AnyCursor Gateway Watchdog** checks every minute. When Grok Build's engine or daemon changes (an update), it re-runs the patch script, and it keeps the private-inference TOML in step with the AnyCursor models. If it cannot patch a new build it logs it in `%LOCALAPPDATA%\AnyCursor\logs\shortcut-guard.log`.
+- **Shortcut guard.** The same watchdog repairs Desktop, Start Menu and taskbar shortcuts when Grok Build's version changes or a shortcut loses the flag. With the private-inference config installed it does not warn about a missing flag: 3.34 does not need one. The check runs inside the watchdog's windowless executable, so no console window appears.
+- **One assumption.** The private-inference transport and the two patched files are Grok Build internals, not a public API. A future build can move them; the script then refuses that patch and says so instead of pretending to work.
 
 Telemetry is blocked at the gateway by default:
 
@@ -474,6 +493,16 @@ Expected in Grok Build 3.x: the Agent Window scans a fixed allowlist of Grok Bui
 ### Models are missing from the model picker
 
 Grok Build reads the model catalog when a window opens. If the gateway was down at that exact moment, that window lists native models only. The watchdog starts the gateway within seconds; reload the window (command palette → **Reload Window**) or reopen Grok Build to fetch the catalog again.
+
+On 3.34 and newer the picker is filled from `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml`, which AnyCursor regenerates from your config. If the picker shows no AnyCursor models at all, run `node scripts/patch-grok-build.js --check` (or look at `logs\shortcut-guard.log`): a Grok Build update that moved the bundled engine files leaves patches unapplied until the watchdog reports it.
+
+### Private inference says "not configured" or "not enabled for this team"
+
+That message comes from Grok Build, not AnyCursor, and it means its private-inference config was rejected at startup or the client patch is not applied.
+
+- `node scripts/patch-grok-build.js --check` should report every patch applied.
+- `logs\shortcut-guard.log` and `%USERPROFILE%\.grok\agent-host-daemon\daemon.log` record the reason the daemon logged (for example a model without a context window).
+- Restart Grok Build after patching or after the TOML changed: the daemon reads the config once at startup.
 
 ### Context usage chart is empty for AnyCursor models
 

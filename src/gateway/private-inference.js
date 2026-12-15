@@ -445,6 +445,9 @@ async function handleChatCompletions(req, res, ctx) {
 
 async function handle(req, res, ctx) {
   try {
+    if (ctx.pathname === '/v1/models' || ctx.pathname === '/v1/responses' || ctx.pathname === '/v1/chat/completions') {
+      console.log(`[anycursor:v1] ${req.method} ${ctx.pathname}`);
+    }
     if (ctx.pathname === '/v1/models' && (req.method === 'GET' || req.method === 'HEAD')) {
       return await handleModels(req, res, ctx);
     }

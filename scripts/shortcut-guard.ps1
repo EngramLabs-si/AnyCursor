@@ -165,6 +165,40 @@ function Repair-InterruptedUpdate([string]$exePath) {
 
 Repair-InterruptedUpdate $exe
 
+# Grok Build replaces its Molten engine and agent-host daemon on every update,
+# which drops the AnyCursor patches. Re-apply them when the installed files
+# change; patched sessions only pick them up on the next Grok Build start.
+function Update-GrokBuildPatch([string]$exePath) {
+  $app = Join-Path (Split-Path $exePath -Parent) "resources\app"
+  $patch = Join-Path $PSScriptRoot "patch-grok-build.js"
+  if (-not (Test-Path $patch) -or -not (Test-Path $app)) { return }
+  $targets = @(
+    (Join-Path $app "molten\dist\engine\engine.cjs"),
+    (Join-Path $app "extensions\cursor-agent-host\dist\agent-host-daemon\dist\bin\daemon.cjs")
+  )
+  $fingerprint = (@($targets | ForEach-Object {
+    if (Test-Path $_) { $file = Get-Item $_; "$($file.Length):$($file.LastWriteTimeUtc.Ticks)" } else { "missing" }
+  }) -join "|")
+  $stateFile = Join-Path $env:LOCALAPPDATA "AnyCursor\state\grok-build-patch.json"
+  $known = ""
+  if (Test-Path $stateFile) {
+    try { $known = [string](Get-Content $stateFile -Raw | ConvertFrom-Json).fingerprint } catch { }
+  }
+  if ($known -eq $fingerprint) { return }
+  $node = Get-Command node -ErrorAction SilentlyContinue
+  if (-not $node) { return }
+  $output = & $node.Source $patch --apply 2>&1
+  Write-GuardLog "grok build patch: $(($output | ForEach-Object { "$_" }) -join ' | ')"
+  $after = (@($targets | ForEach-Object {
+    if (Test-Path $_) { $file = Get-Item $_; "$($file.Length):$($file.LastWriteTimeUtc.Ticks)" } else { "missing" }
+  }) -join "|")
+  New-Item -ItemType Directory -Force -Path (Split-Path $stateFile -Parent) | Out-Null
+  @{ fingerprint = $after; appliedAt = (Get-Date).ToUniversalTime().ToString("o") } |
+    ConvertTo-Json | Set-Content -Path $stateFile -Encoding UTF8
+}
+
+Update-GrokBuildPatch $exe
+
 # Cursor's installer re-adds "<install>\resources\app\bin" to PATH on every
 # update. Other Electron tools keep directory handles on PATH folders, which
 # blocks the next update's "resources" swap. Keep the CLI shim outside the
@@ -237,6 +271,11 @@ $cursorMains = @($allCursor | Where-Object {
   ($cursorPids -notcontains [int]$_.ParentProcessId)
 })
 $unpatched = @($cursorMains | Where-Object { $_.CommandLine -notmatch $flagPattern })
+
+# Grok Build 3.34.23 ignores --test-backend-url and reaches the gateway through
+# the private-inference TOML instead, so a missing flag is not a bypass there.
+$privateInference = Join-Path $env:LOCALAPPDATA "AnyCursor\grok-build-private-inference.toml"
+if ((Test-Path $privateInference) -and $unpatched.Count -gt 0) { $unpatched = @() }
 
 $stateDir = Join-Path $env:LOCALAPPDATA "AnyCursor\state"
 $stateFile = Join-Path $stateDir "shortcuts.json"

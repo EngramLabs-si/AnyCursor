@@ -244,7 +244,7 @@ function Install-Watchdog {
 function Install-GuardScripts {
   $bin = Join-Path $env:LOCALAPPDATA 'AnyCursor\bin'
   New-Item -ItemType Directory -Force -Path $bin | Out-Null
-  foreach ($file in @('shortcut-guard.ps1', 'repair-shortcuts.ps1', 'repair-cursor-update.ps1', 'cursor-cli-path.ps1')) {
+  foreach ($file in @('shortcut-guard.ps1', 'repair-shortcuts.ps1', 'repair-cursor-update.ps1', 'cursor-cli-path.ps1', 'patch-grok-build.js')) {
     $source = Join-Path $PSScriptRoot $file
     if (-not (Test-Path $source)) { throw "missing $source" }
     Copy-Item $source (Join-Path $bin $file) -Force
@@ -261,6 +261,27 @@ function Install-GuardScripts {
     Write-Host "Removed the old shortcut guard task." -ForegroundColor Green
   }
   Write-Host "Installed the shortcut guard for the hidden watchdog." -ForegroundColor Green
+}
+
+function Enable-GrokBuild {
+  # Grok Build 3.34.23 runs the Molten window, which ignores --test-backend-url.
+  # It reaches the gateway through the private-inference TOML, and the release
+  # build needs a small client patch for that to work (scripts/patch-grok-build.js).
+  $app = Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app'
+  if (-not (Test-Path $app)) { return }
+  & $node (Join-Path $PSScriptRoot 'patch-grok-build.js') --apply
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning "Grok Build patching failed; its window will not use AnyCursor."
+    return
+  }
+  $toml = Join-Path $env:LOCALAPPDATA 'AnyCursor\grok-build-private-inference.toml'
+  if (-not (Test-Path $toml)) { return }
+  [Environment]::SetEnvironmentVariable('CURSOR_PRIVATE_INFERENCE_CONFIG', $toml, 'User')
+  if (-not [Environment]::GetEnvironmentVariable('ANYCURSOR_V1_KEY', 'User')) {
+    # The gateway accepts any bearer on loopback while auth is off.
+    [Environment]::SetEnvironmentVariable('ANYCURSOR_V1_KEY', 'anycursor', 'User')
+  }
+  Write-Host "Grok Build now uses AnyCursor for private inference." -ForegroundColor Green
 }
 
 function Register-TaskElevated {
@@ -352,6 +373,7 @@ if (-not $SkipShortcuts) {
     Write-Host "Shortcut patching is disabled in $Config." -ForegroundColor Yellow
   }
   Install-GuardScripts
+  Enable-GrokBuild
 }
 
 if ($Port -le 0) {

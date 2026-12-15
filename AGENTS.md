@@ -61,6 +61,12 @@ root filesystem, and writes `.deb`/`.rpm` plus `dist/SHA256SUMS`.
 - **Keep the extension host quiet.** Do not use `"activationEvents": ["*"]` or a
   persistent polling timer. Use `onStartupFinished`, explicit `onCommand`
   events and window-focus refreshes; the watchdog owns gateway supervision.
+- **Grok Build 3.34+ needs the private-inference patch.** Grok Build 3.34.23
+  ignores `--test-backend-url`, so `scripts/patch-grok-build.js` writes
+  `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` and patches the
+  Molten engine and agent-host daemon; the hidden watchdog re-applies it after
+  every Grok Build update. Do not delete that script or move the routing back
+  to launch flags.
 - Do not run `npm run package:extension` casually; it rewrites the VSIX and
   changes release artifacts.
 
@@ -111,3 +117,11 @@ Rules:
   type, and rotate/revoke it through the proper channel.
 - Run this before commit/push when possible. If a change is already pushed, fix
   and report it immediately.
+
+## Finish approved work
+
+When the user approves a plan, fix or approach, carry it through end to end
+without pausing to report progress or ask for repeated confirmation. Use the
+tools, change the code, run the checks and commit it; report back only when the
+work is complete, or when a genuinely new decision or hard blocker needs the
+user. Do not leave approved work half applied or stop at a partial result.
