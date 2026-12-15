@@ -279,6 +279,9 @@
   .node .k { font-size: 11px; color: var(--muted); }  .node .v { margin-top: 3px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .node .v.mono { font-size: 12px; font-weight: 400; }
   .node .f { margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .node .f.node-names { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node.clickable { cursor: pointer; transition: border-color .12s, box-shadow .08s, transform .08s; }
+  .node.clickable:hover { border-color: var(--ink); box-shadow: 5px 5px 0 var(--ink); transform: translate(-1px, -1px); }
   .flow .arrow { display: flex; align-items: center; color: #c6cad1; flex: none; }
   .flow .arrow svg { width: 15px; height: 15px; }
 
@@ -1372,8 +1375,13 @@
       const pid = s.clientAlert.pid ? ` (pid ${s.clientAlert.pid})` : '';
       warnings.unshift(`Grok Build is running without the AnyCursor backend${pid}. Restart Grok Build after the shortcuts are repaired.`);
     }
-    const primary = providers[0];
-    const routed = primary ? models.filter((m) => m.provider === primary).length : 0;
+    // One provider shows its name; several would not fit, so show the count
+    // and keep the names on the note line.
+    const providerNode = providers.length === 0
+      ? { value: 'None', note: 'No providers configured' }
+      : providers.length === 1
+        ? { value: providers[0], note: '1 provider' }
+        : { value: `${providers.length} providers`, note: providers.join(' · ') };
     const client = s.client || {};
     const clientRouting = client.routing === 'private-inference'
       ? `private inference · ${client.models || 0} model${client.models === 1 ? '' : 's'}`
@@ -1389,7 +1397,7 @@
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
           <div class="node hot"><div class="k">Gateway</div><div class="v mono">${esc((s.gateway && (s.gateway.publicUrl || `${s.gateway.host}:${s.gateway.port}`)) || 'not running')}</div></div>
           <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-          <div class="node"><div class="k">Provider</div><div class="v">${esc(primary || 'none')}</div></div>
+          <div class="node clickable" onclick="go('providers')" title="${attr(providerNode.note)}"><div class="k">Providers</div><div class="v">${esc(providerNode.value)}</div><div class="f node-names">${esc(providerNode.note)}</div></div>
         </div>
       </div>
     </div>`;
