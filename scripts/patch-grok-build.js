@@ -34,6 +34,7 @@ const backupDir = path.join(dataDir, 'backups', 'grok-build');
 const tomlPath = path.join(dataDir, 'grok-build-private-inference.toml');
 
 const ENGINE = 'molten/dist/engine/engine.cjs';
+const CATALOG_HEAD = ';(function(){ /* anycursor-catalog';
 const DAEMON = 'extensions/cursor-agent-host/dist/agent-host-daemon/dist/bin/daemon.cjs';
 
 // Appended to the engine bundle. Builds the picker entries from the TOML model
@@ -41,14 +42,17 @@ const DAEMON = 'extensions/cursor-agent-host/dist/agent-host-daemon/dist/bin/dae
 // instead of replacing it. Parameter ids and values are the ones the agent-host
 // daemon resolves: "context" carries token counts, "reasoning" carries effort
 // tier ids.
-const CATALOG = `;(function(){
-  function cfg(){try{return JSON.parse(process.getBuiltinModule("fs").readFileSync(process.getBuiltinModule("path").join(process.env.LOCALAPPDATA||"","AnyCursor","config.json"),"utf8"))}catch(e){return null}}
+const CATALOG = `;(function(){ /* anycursor-catalog */
+  var fsM=null,pathM=null;
+  try{fsM=process.getBuiltinModule("fs");pathM=process.getBuiltinModule("path")}catch(e){}
+  function cfg(){
+    try{return JSON.parse(fsM.readFileSync(pathM.join(process.env.LOCALAPPDATA||"","AnyCursor","config.json"),"utf8"))}catch(e){return null}
+  }
   function tomlIds(){
     try{
-      var fs=process.getBuiltinModule("fs"), path=process.getBuiltinModule("path");
-      var file=process.env.CURSOR_PRIVATE_INFERENCE_CONFIG||path.join(process.env.LOCALAPPDATA||"","AnyCursor","grok-build-private-inference.toml");
-      if(!fs.existsSync(file))return null;
-      var lines=fs.readFileSync(file,"utf8").split(/\\r?\\n/), inModels=false, ids=[], def="";
+      var file=process.env.CURSOR_PRIVATE_INFERENCE_CONFIG||pathM.join(process.env.LOCALAPPDATA||"","AnyCursor","grok-build-private-inference.toml");
+      if(!fsM.existsSync(file))return null;
+      var lines=fsM.readFileSync(file,"utf8").split(/\\r?\\n/), inModels=false, ids=[], def="";
       for(var i=0;i<lines.length;i++){
         var line=lines[i].replace(/#.*$/,"").trim(); if(!line)continue;
         if(/^\\[models\\]$/.test(line)){inModels=true;continue;}
@@ -61,7 +65,29 @@ const CATALOG = `;(function(){
       return ids.length?{ids:ids,def:def}:null;
     }catch(e){return null}
   }
-  function label1(v){return String(v).replace(/(^|[\\s-])([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+  function label(v){return String(v||"").replace(/(^|[\\s-])([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+  function fmt(n){
+    n=Number(n)||0;
+    if(n>=1000000){var v=n/1000000;return (v%1===0?v:v.toFixed(1))+"m"}
+    if(n>=1000)return Math.round(n/1000)+"k";
+    return n>0?String(n):"";
+  }
+  // The picker renders tooltips through the parsed map the engine builds with
+  // picker-parse.cjs; build the same map so our markdown renders instead of
+  // showing literal asterisks.
+  var parser=null;
+  try{
+    if(typeof require==="function"&&typeof __dirname==="string")parser=require(__dirname+"/picker-parse.cjs");
+  }catch(e){parser=null}
+  function addMarkdown(map,text){
+    if(!parser||typeof text!=="string"||text==="")return;
+    try{
+      var node=parser.parsePickerString(text);
+      var first=Array.isArray(node)?node[0]:null;
+      if(first&&first.tag==="p"&&first.props===void 0&&first.style===void 0&&Array.isArray(first.children)&&first.children.length===1&&first.children[0]===text)return;
+      map[text]=node;
+    }catch(e){}
+  }
   globalThis.__anycursorCatalog=function(){
     try{
       var list=tomlIds(); if(list===null)return null;
@@ -70,20 +96,26 @@ const CATALOG = `;(function(){
         for(var i=0;i<models.length;i++){var m=models[i];if(m.model===id||m.id===id||(Array.isArray(m.legacyIds)&&m.legacyIds.indexOf(id)>=0))return m}
         return {};
       }
-      var options=[], picker=[], names={};
+      var options=[], picker=[], names={}, markdown={};
       for(var k=0;k<list.ids.length;k++){
         var id=list.ids[k], m=find(id);
-        var display=String(m.displayName||m.shortName||id), short=String(m.shortName||m.displayName||id);
-        var provider=String(m.providerLabel||m.provider||"AnyCursor");
+        var display=String(m.displayName||m.shortName||id);
+        var short=String(m.shortName||m.displayName||id);
+        var provider=String((m.providerLabel&&m.providerLabel!==display?m.providerLabel:(m.provider||m.providerLabel))||"AnyCursor");
         var caps=m.capabilities||{};
-        var ctxMax=Number(m.contextWindow)||0, outMax=Number(m.maxOutput)||8192;
+        var ctxMax=Number(m.contextWindow)||0, outMax=Number(m.maxOutput)||0;
         var ctxOpts=(Array.isArray(m.contextOptions)?m.contextOptions:[]).filter(function(o){return o&&Number(o.value)>0});
         var tiers=(m.effort&&Array.isArray(m.effort.tiers))?m.effort.tiers.filter(function(t){return t&&String(t.id)}):[];
         var defTier=String((m.effort&&m.effort.default)||(tiers[0]&&tiers[0].id)||"");
         var params=[], axes=[];
         if(ctxOpts.length>1){
           var seen={}, vals=[];
-          for(var c=0;c<ctxOpts.length;c++){var key=String(ctxOpts[c].value);if(seen[key])continue;seen[key]=true;vals.push({value:key,displayName:String(ctxOpts[c].label||key)})}
+          for(var c=0;c<ctxOpts.length;c++){
+            var key=String(ctxOpts[c].value);
+            if(seen[key])continue;
+            seen[key]=true;
+            vals.push({value:key,displayName:String(ctxOpts[c].label||fmt(key))});
+          }
           vals.sort(function(a,b){return Number(a.value)-Number(b.value)});
           if(vals.length>1){
             params.push({id:"context",name:"Context",parameterType:{enumParameter:{values:vals}}});
@@ -91,33 +123,101 @@ const CATALOG = `;(function(){
           }
         }
         if(tiers.length>0){
-          var tvals=tiers.map(function(t){return {value:String(t.id),displayName:String(t.label||label1(t.id))}});
+          var tvals=tiers.map(function(t){return {value:String(t.id),displayName:String(t.label||label(t.id))}});
           params.push({id:"reasoning",name:"Reasoning",parameterType:{enumParameter:{values:tvals}}});
           axes.push({id:"reasoning",values:tvals,def:defTier});
         }
-        var md="**"+display+"**<br />Provided by "+provider+"<br />"+((ctxMax/1000)||"?")+"k context window, "+outMax+" max output"+(caps.reasoning?"<br />Reasoning effort available":"");
-        var tip={primaryText:"",secondaryText:"",secondaryWarningText:false,icon:"",tertiaryText:"",tertiaryTextUrl:"",markdownContent:md};
         var combos=[{}];
         for(var a=0;a<axes.length;a++){
-          var next=[]; for(var x=0;x<combos.length;x++){ for(var v=0;v<axes[a].values.length;v++){ var row={}; for(var kk in combos[x])row[kk]=combos[x][kk]; row[axes[a].id]=axes[a].values[v].value; next.push(row); } }
+          var next=[];
+          for(var x=0;x<combos.length;x++){
+            for(var v=0;v<axes[a].values.length;v++){
+              var row={};
+              for(var kk in combos[x])row[kk]=combos[x][kk];
+              row[axes[a].id]=axes[a].values[v].value;
+              next.push(row);
+            }
+          }
           combos=next;
         }
         var defaults={};
-        for(var a2=0;a2<axes.length;a2++){ defaults[axes[a2].id]=axes[a2].def?axes[a2].def:axes[a2].values[0].value; }
-        var variants=[];
+        for(var a2=0;a2<axes.length;a2++)defaults[axes[a2].id]=axes[a2].def?axes[a2].def:axes[a2].values[0].value;
+        var variants=[], defaultTip=null;
         for(var cb=0;cb<combos.length;cb++){
-          var combo=combos[cb], parts=[];
-          for(var a3=0;a3<axes.length;a3++){ var val=combo[axes[a3].id], hit=null; for(var v2=0;v2<axes[a3].values.length;v2++){if(axes[a3].values[v2].value===val)hit=axes[a3].values[v2]} parts.push(hit?hit.displayName:val); }
-          var isDefault=true; for(var ax in defaults){ if(combo[ax]!==defaults[ax])isDefault=false; }
-          var variantName=parts.length>0?short+" "+parts.join(" "):display;
-          variants.push({parameterValues:Object.keys(combo).map(function(key){return {id:key,value:combo[key]}}),displayName:variantName,displayNameOutsidePicker:variantName,isMaxMode:false,isDefaultMaxConfig:isDefault,isDefaultNonMaxConfig:isDefault,tooltipData:tip,variantStringRepresentation:id+"["+parts.join("|")+"]",legacySlug:id});
+          var combo=combos[cb], ctxLabel=(ctxMax?fmt(ctxMax):""), effortLabel="";
+          for(var a3=0;a3<axes.length;a3++){
+            var axis=axes[a3], val=combo[axis.id], hit=null;
+            for(var v2=0;v2<axis.values.length;v2++)if(axis.values[v2].value===val)hit=axis.values[v2];
+            if(axis.id==="context")ctxLabel=hit?hit.displayName:val;
+            else effortLabel=hit?hit.displayName:label(val);
+          }
+          var isDefault=true;
+          for(var ax in defaults)if(combo[ax]!==defaults[ax])isDefault=false;
+          var variantName=effortLabel?display+" "+effortLabel:display;
+          var md="**"+display+(effortLabel?" ("+effortLabel+")":"")+"**\\n\\nServed by AnyCursor through "+provider+".";
+          var limits=(ctxLabel?ctxLabel+" context window":"")+(outMax?(ctxLabel?", ":"")+fmt(outMax)+" max output":"");
+          if(limits)md+="\\n\\n"+limits;
+          if(effortLabel)md+="\\n\\n*Version: "+effortLabel+" effort*";
+          addMarkdown(markdown,md);
+          var tip={primaryText:"",secondaryText:"",secondaryWarningText:false,icon:"",tertiaryText:"",tertiaryTextUrl:"",markdownContent:md};
+          if(isDefault)defaultTip=tip;
+          variants.push({
+            parameterValues:Object.keys(combo).map(function(name){return {id:name,value:combo[name]}}),
+            displayName:variantName,
+            displayNameOutsidePicker:variantName,
+            isMaxMode:false,
+            isDefaultMaxConfig:isDefault,
+            isDefaultNonMaxConfig:isDefault,
+            tooltipData:tip,
+            variantStringRepresentation:id+"["+ctxLabel+"|"+effortLabel+"]",
+            legacySlug:id
+          });
         }
+        if(defaultTip===null)defaultTip=variants[0].tooltipData;
         options.push({id:id,label:display,group:"other",defaults:{},defaultOn:true,parameters:[],contextWindow:{standard:ctxMax||128000,max:ctxMax||128000},clientDisplayName:display,serverModelName:id,knownNames:[id,display]});
-        picker.push({name:id,defaultOn:true,inputboxShortModelName:short,clientDisplayName:display,vendorName:provider,tagline:provider,parameterDefinitions:params,variants:variants,tooltipData:tip,supportsAgent:true,supportsPlanMode:true,supportsSandboxing:true,supportsMaxMode:false,supportsNonMaxMode:true,supportsCmdK:false,supportsThinking:!!caps.reasoning,supportsImages:!!caps.vision,contextTokenLimit:ctxMax||undefined,namedModelSectionIndex:0,legacySlugs:[],idAliases:[],cloudAgentEffortModes:[],modelPickerBadges:[],visibleInRoutedModelView:false});
+        picker.push({
+          name:id,
+          defaultOn:true,
+          inputboxShortModelName:short,
+          clientDisplayName:display,
+          vendorName:provider,
+          tagline:provider,
+          parameterDefinitions:params,
+          variants:variants,
+          tooltipData:defaultTip,
+          supportsAgent:true,
+          supportsPlanMode:true,
+          supportsSandboxing:true,
+          supportsMaxMode:false,
+          supportsNonMaxMode:true,
+          supportsCmdK:false,
+          supportsThinking:!!caps.reasoning,
+          supportsImages:!!caps.vision,
+          contextTokenLimit:ctxMax||undefined,
+          namedModelSectionIndex:0,
+          legacySlugs:[],
+          idAliases:[],
+          cloudAgentEffortModes:[],
+          modelPickerBadges:[],
+          visibleInRoutedModelView:false
+        });
         names[id]=display; names[display]=display;
       }
       var defaultId=(list.def&&list.ids.indexOf(list.def)>=0)?list.def:list.ids[0];
-      return {options:options,fromCatalog:true,surfaceDefaults:{local:defaultId,cloud:defaultId},names:names,smartModeClassifier:false,costChecked:true,cloudDefaultsChecked:true,picker:{models:picker,displayConfiguration:{routedModelViewConfig:{hideSearchBar:false},namedModelsViewConfig:{}},markdown:{}}};
+      return {
+        options:options,
+        fromCatalog:true,
+        surfaceDefaults:{local:defaultId,cloud:defaultId},
+        names:names,
+        smartModeClassifier:false,
+        costChecked:true,
+        cloudDefaultsChecked:true,
+        picker:{
+          models:picker,
+          displayConfiguration:{routedModelViewConfig:{hideSearchBar:false},namedModelsViewConfig:{}},
+          markdown:markdown
+        }
+      };
     }catch(e){return null}
   };
   globalThis.__anycursorMerge=function(native,ours){
@@ -132,6 +232,9 @@ const CATALOG = `;(function(){
     for(i=0;i<((native.picker&&native.picker.models)||[]).length;i++){var pm=native.picker.models[i];pick.push(pm);if(pm&&pm.name)seen[pm.name]=true}
     for(i=0;i<((ours.picker&&ours.picker.models)||[]).length;i++){var om=ours.picker.models[i];if(om&&!seen[om.name])pick.push(om)}
     out.picker={}; for(var pk in (native.picker||{}))out.picker[pk]=native.picker[pk]; out.picker.models=pick;
+    var md={}; for(var m1 in ((native.picker&&native.picker.markdown)||{}))md[m1]=native.picker.markdown[m1];
+    for(var m2 in ((ours.picker&&ours.picker.markdown)||{}))md[m2]=ours.picker.markdown[m2];
+    out.picker.markdown=md;
     out.names={}; for(var n1 in (native.names||{}))out.names[n1]=native.names[n1]; for(var n2 in (ours.names||{}))out.names[n2]=ours.names[n2];
     out.surfaceDefaults={}; for(var sd in (native.surfaceDefaults||{}))out.surfaceDefaults[sd]=native.surfaceDefaults[sd]; for(var sd2 in (ours.surfaceDefaults||{}))out.surfaceDefaults[sd2]=ours.surfaceDefaults[sd2];
     return out;
@@ -198,7 +301,6 @@ const PATCHES = [
   {
     id: 'engine-catalog',
     file: ENGINE,
-    marker: 'globalThis.__anycursorModels=async function',
     append: CATALOG,
   },
   {
@@ -228,6 +330,34 @@ function readConfig() {
   }
 }
 
+// The dashboard saves through the gateway, which also enriches models from
+// models.dev (effort tiers, limits). Ask the running gateway first so the
+// patcher uses exactly what the dashboard shows; fall back to the file.
+async function readModels() {
+  const config = readConfig();
+  if (!config) return null;
+  const host = (config.gateway && config.gateway.host) || '127.0.0.1';
+  const port = Number((config.gateway && config.gateway.port) || 43110);
+  // Keep the probe on a plain host: a config value with "/" or "@" would
+  // otherwise steer the request somewhere else.
+  if (/^[A-Za-z0-9.\-:[\]]+$/.test(host) && Number.isInteger(port) && port > 0 && port < 65536) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 800);
+    try {
+      const res = await fetch(`http://${host}:${port}/api/models`, { signal: controller.signal });
+      if (res.ok) {
+        const body = await res.json();
+        if (Array.isArray(body.models) && body.models.length) return { config, models: body.models };
+      }
+    } catch (_) {
+      // gateway down: the saved config is still authoritative
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return { config, models: Array.isArray(config.models) ? config.models : [] };
+}
+
 function positive(value) {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? Math.floor(number) : 0;
@@ -237,10 +367,11 @@ function positive(value) {
 // switch comes from here, so carry the dashboard fields (models.dev lookup
 // included): display name, context window and its long-context threshold,
 // output limit, vision, and the reasoning effort rungs.
-function writeToml() {
-  const config = readConfig();
-  if (!config) return false;
-  const models = (Array.isArray(config.models) ? config.models : [])
+async function writeToml() {
+  const live = await readModels();
+  if (!live) return false;
+  const config = live.config;
+  const models = (Array.isArray(live.models) ? live.models : [])
     .filter((model) => model.enabled !== false && (model.model || model.id));
   if (!models.length) return false;
   const host = (config.gateway && config.gateway.host) || '127.0.0.1';
@@ -254,9 +385,14 @@ function writeToml() {
     .replace(/\r/g, '\\r')
     .replace(/\n/g, '\\n')}"`;
   const idOf = (model) => String(model.model || model.id);
+  // Prefer the routing default, then the dashboard's order. Falling back to
+  // "first in the list" made a new chat open on whichever model sorted first.
+  const routedDefault = String((config.routing && config.routing.defaultModel) || '');
+  const ordered = models.slice().sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+  const firstModel = models.find((model) => model.cursorId === routedDefault) || ordered[0];
   const lines = [
     '[models]',
-    `default = ${quoted(idOf(models[0]))}`,
+    `default = ${quoted(idOf(firstModel))}`,
     '',
     '[model_providers.anycursor]',
     `base_url = ${quoted(`http://${host}:${port}/v1`)}`,
@@ -302,16 +438,25 @@ function writeToml() {
   return true;
 }
 
+function isPatched(text, entry) {
+  // The catalog is a whole block appended at the end, so compare it verbatim:
+  // any edit inside it makes the file look unpatched and get rewritten.
+  return entry.append ? text.endsWith(entry.append) : text.includes(entry.marker);
+}
+
 function stateOf(entry) {
   const file = path.join(appRoot, entry.file);
   if (!fs.existsSync(file)) return { file, text: null, patched: false };
   const text = fs.readFileSync(file, 'utf8');
-  return { file, text, patched: text.includes(entry.marker) };
+  return { file, text, patched: isPatched(text, entry) };
 }
 
 function applyText(text, entry) {
   if (entry.append) {
-    // A different catalog from an older AnyCursor must be restored, not stacked.
+    // Replace our own appended block so a newer catalog upgrades in place;
+    // an unrecognised catalog from an older AnyCursor needs --restore.
+    const at = text.lastIndexOf(CATALOG_HEAD);
+    if (at >= 0) return text.slice(0, at) + entry.append;
     if (text.includes('globalThis.__anycursorCatalog=function')) return null;
     return text + entry.append;
   }
@@ -324,7 +469,10 @@ function applyText(text, entry) {
 }
 
 function unapplyText(text, entry) {
-  if (entry.append) return text.endsWith(entry.append) ? text.slice(0, text.length - entry.append.length) : null;
+  if (entry.append) {
+    const at = text.lastIndexOf(CATALOG_HEAD);
+    return at >= 0 ? text.slice(0, at) : null;
+  }
   if (entry.unapply) return text.includes(entry.to) ? text.replace(entry.to, entry.unapply) : null;
   if (entry.pattern) {
     if (!entry.unapply || !text.includes(entry.to)) return null;
@@ -345,10 +493,10 @@ function checkSyntax(file) {
   return cp.spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' }).status === 0;
 }
 
-function apply(verbose) {
+async function apply(verbose) {
   const missing = [];
   let changed = 0;
-  writeToml();
+  await writeToml();
   for (const rel of [...new Set(PATCHES.map((patch) => patch.file))]) {
     const pending = PATCHES.filter((patch) => patch.file === rel);
     const first = stateOf(pending[0]);
@@ -359,7 +507,7 @@ function apply(verbose) {
     let text = first.text;
     let touched = false;
     for (const entry of pending) {
-      if (text.includes(entry.marker)) continue;
+      if (isPatched(text, entry)) continue;
       const next = applyText(text, entry);
       if (next === null) {
         missing.push(entry.id);
@@ -429,7 +577,7 @@ function restore(verbose) {
   return restored;
 }
 
-function main() {
+async function main() {
   const mode = process.argv.includes('--restore') ? 'restore' : process.argv.includes('--check') ? 'check' : 'apply';
   if (!fs.existsSync(path.join(appRoot, 'package.json'))) {
     if (mode !== 'check') console.log(`Grok Build is not installed at ${appRoot}`);
@@ -448,7 +596,7 @@ function main() {
     console.log(`${applied}/${PATCHES.length} patches applied`);
     return 0;
   }
-  const { changed, missing } = apply(true);
+  const { changed, missing } = await apply(true);
   const applied = PATCHES.filter((entry) => stateOf(entry).patched).length;
   if (missing.length) {
     console.error(`could not patch (unknown Grok Build build): ${missing.join(', ')}`);
@@ -459,4 +607,7 @@ function main() {
   return 0;
 }
 
-process.exitCode = main();
+main().then((code) => { process.exitCode = code; }).catch((error) => {
+  console.error(error && error.message ? error.message : String(error));
+  process.exitCode = 1;
+});

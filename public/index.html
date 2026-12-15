@@ -1761,6 +1761,13 @@
       if (!m.displayName || m.displayName === 'New model' || m.displayName === m.model) m.displayName = pretty;
       if (!m.shortName || m.shortName === 'New model' || m.shortName === m.model) m.shortName = pretty;
     }
+    // Grok Build shows "Provided by <provider label>"; a label that is just a
+    // copy of the model name tells the user nothing, so replace it with the
+    // provider and take the vendor family from the catalogue when empty.
+    const looksUnset = (value) => !value || value === 'New model'
+      || value === m.displayName || value === m.shortName || value === m.model || value === m.id;
+    if (m.provider && looksUnset(m.providerLabel)) m.providerLabel = m.provider;
+    if (looksUnset(m.vendor) && (meta.family || m.provider)) m.vendor = meta.family || m.provider;
     if (meta.contextWindow) m.contextWindow = meta.contextWindow;
     if (meta.maxOutput) m.maxOutput = meta.maxOutput;
     if (meta.capabilities) m.capabilities = { ...(m.capabilities || {}), ...meta.capabilities };
