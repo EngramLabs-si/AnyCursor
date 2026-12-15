@@ -231,6 +231,11 @@
   .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
   .toolbar:empty { display: none; }
   .toolbar .spacer { flex: 1; }
+  .toolbar .count {
+    font-family: var(--mono); font-size: 11px; line-height: 1.5; padding: 2px 8px;
+    border: 1px solid var(--line-2); border-radius: 6px; color: var(--ink-2); background: var(--field);
+  }
+  .toolbar .count:empty { display: none; }
   .pill {
     display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px;
     border-radius: 8px; border: 1px solid var(--ink); background: #fff; color: var(--ink);
@@ -551,15 +556,47 @@
   .onboard .step { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); }
   .onboard .step b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 8px; background: #f1f3f6; font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
 
-  .discover { border: 1px solid #ece3cd; background: #fffdf7; border-radius: 8px; padding: 14px 16px 10px; margin-bottom: 20px; }
-  .discover h3 { margin: 0; font-size: 13px; font-weight: 600; }
-  .discover > p { margin: 3px 0 8px; font-size: 12px; color: var(--ink-2); }
-  .discover-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #f2ecdd; }
+  .discover {
+    border: 1px solid #f0d9c8; border-radius: 16px; background: #fff8f4; padding: 18px 22px 14px;
+    margin-bottom: 22px; box-shadow: 5px 5px 0 #f6e3d8;
+  }
+  .discover h3 {
+    margin: 0; display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .discover h3::before { content: ""; width: 14px; height: 2px; background: var(--orange); flex: none; }
+  .discover > p { margin: 6px 0 10px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+  .discover-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #f0d9c8; }
   .discover-row .id { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .discover-row .meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-  .empty { padding: 40px 16px 44px; text-align: center; color: var(--muted); font-size: 13px; }
-  .empty strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 13.5px; font-weight: 500; }
+  .empty { padding: 46px 20px 50px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .empty strong {
+    display: block; margin-bottom: 6px; color: var(--ink);
+    font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -.02em;
+  }
+
+  .raw-card {
+    border: 2px solid var(--ink); border-radius: 16px; background: var(--ink);
+    box-shadow: 9px 9px 0 var(--orange); overflow: hidden;
+  }
+  .raw-top { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid #2c2c2c; }
+  .raw-dot { width: 9px; height: 9px; border-radius: 50%; background: #3b3b3b; flex: none; }
+  .raw-dot.on { background: var(--orange); }
+  .raw-name { margin-left: 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #d8d3ca; }
+  .raw-hint { margin-left: auto; font-size: 11.5px; color: #918c84; }
+  #raw-json {
+    display: block; width: 100%; min-height: 58vh; resize: none; padding: 16px 18px 18px;
+    border: 0; border-radius: 0; background: transparent; color: #f2eee7;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.7; caret-color: var(--orange);
+  }
+  #raw-json:hover, #raw-json:focus { border: 0; box-shadow: none; outline: none; }
+  .raw-foot { margin: 16px 2px 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+  .raw-foot b { color: var(--ink); font-weight: 600; }
+  .raw-foot kbd {
+    padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line-2); background: #fff;
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-2);
+  }
 
   /* ---------------- floating save ---------------- */
   .savebar {
@@ -1018,7 +1055,7 @@
       : route.view === 'models'
         ? '<button class="pill" onclick="addModel()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg> Add model</button>'
         : route.view === 'raw'
-          ? '<button class="pill" onclick="applyRaw()">Apply to editor</button>'
+          ? '<button class="pill primary" onclick="applyRaw()">Apply JSON</button>'
           : '';
     head.innerHTML = `<div><div class="eyebrow">${esc(meta[2])}</div><h1>${meta[0]}</h1><p class="sub">${meta[1]}</p></div><div class="actions">${action}</div>`;
   }
@@ -1029,14 +1066,14 @@
       tools.innerHTML = `
         ${select([{ value: '', label: 'All types' }, ...TYPES.map((t) => ({ value: t, label: t }))], typeFilter, (v) => { typeFilter = v; filterRows(); }, { className: 'pill' })}
         ${select([{ value: '', label: 'Any credentials' }, { value: 'ok', label: 'Stored' }, { value: 'warn', label: 'Credential source' }, { value: 'bad', label: 'Missing' }], statusFilter, (v) => { statusFilter = v; filterRows(); }, { className: 'pill' })}
-        <span class="muted" style="font-size:12.5px;margin-left:2px" id="result-count"></span>`;
+        <span class="count" id="result-count"></span>`;
       return;
     }
     if (route.view === 'models' && route.model === null) {
       tools.innerHTML = `
         ${select([{ value: '', label: 'All providers' }, ...Object.keys(CFG.providers || {}).map((n) => ({ value: n, label: n }))], typeFilter, (v) => { typeFilter = v; filterRows(); }, { className: 'pill' })}
         ${select([{ value: '', label: 'Any status' }, { value: 'ok', label: 'Enabled' }, { value: 'warn', label: 'Disabled' }], statusFilter, (v) => { statusFilter = v; filterRows(); }, { className: 'pill' })}
-        <span class="muted" style="font-size:12.5px;margin-left:2px" id="result-count"></span>`;
+        <span class="count" id="result-count"></span>`;
       return;
     }
     tools.innerHTML = '';
@@ -1482,7 +1519,7 @@
   function renderProviderList() {
     const names = providerNames();
     if (!names.length) {
-      $('page-body').innerHTML = '<div class="empty"><strong>No providers yet</strong>Add one to start routing models through your own endpoint.</div>';
+      $('page-body').innerHTML = '<div class="sheet"><div class="empty"><strong>No providers yet</strong>Add one to start routing models through your own endpoint.<div style="margin-top:18px"><button class="pill primary" onclick="addProvider()">+ Add provider</button></div></div></div>';
       return;
     }
     const rows = names.map((name) => {
@@ -1502,9 +1539,12 @@
         <td class="chev-cell"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></td>
       </tr>`;
     }).join('');
-    $('page-body').innerHTML = `<table class="table">
+    $('page-body').innerHTML = `<section class="sheet">
+      <div class="sheet-head"><div class="sheet-title"><h2>Providers</h2><span class="count">${names.length}</span></div><span class="muted" style="font-size:12px">Select a row to edit it</span></div>
+      <table class="table">
       <thead><tr><th style="width:300px">Provider</th><th style="width:170px">Type</th><th class="hide-sm">Endpoint</th><th class="num" style="width:96px">Models</th><th style="width:120px">Credentials</th><th style="width:34px"></th></tr></thead>
-      <tbody>${rows}</tbody></table>`;
+      <tbody>${rows}</tbody></table>
+    </section>`;
     filterRows();
   }
 
@@ -1783,7 +1823,7 @@
   function renderModelList() {
     const models = CFG.models || [];
     if (!models.length) {
-      $('page-body').innerHTML = '<div class="empty"><strong>No models yet</strong>Add one after configuring a provider.</div>';
+      $('page-body').innerHTML = '<div class="sheet"><div class="empty"><strong>No models yet</strong>Add one after configuring a provider.<div style="margin-top:18px"><button class="pill primary" onclick="addModel()">+ Add model</button></div></div></div>';
       return;
     }
     const rows = models.map((m, index) => {
@@ -1804,9 +1844,12 @@
         <td class="chev-cell"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></td>
       </tr>`;
     }).join('');
-    $('page-body').innerHTML = `${discoveredPanel()}<table class="table">
+    $('page-body').innerHTML = `${discoveredPanel()}<section class="sheet">
+      <div class="sheet-head"><div class="sheet-title"><h2>Models</h2><span class="count">${models.length}</span></div><span class="muted" style="font-size:12px">Select a row to edit it</span></div>
+      <table class="table">
       <thead><tr><th style="width:300px">Model</th><th class="hide-sm" style="width:150px">Provider</th><th class="hide-sm">Capabilities</th><th class="hide-sm num" style="width:96px">Context</th><th style="width:120px">Status</th><th style="width:34px"></th></tr></thead>
-      <tbody>${rows}</tbody></table>`;
+      <tbody>${rows}</tbody></table>
+    </section>`;
     filterRows();
   }
 
@@ -2185,8 +2228,15 @@
 
 
   function renderRaw() {
-    $('page-body').innerHTML = `<div class="panel"><div class="panel-head"><h2>Configuration</h2><span class="sub">Stored secrets appear empty — leave them empty to keep the saved value.</span></div>
-      <div class="panel-body" style="padding:14px 18px 18px"><textarea id="raw-json" spellcheck="false" style="min-height:62vh;resize:none;font-family:var(--mono);font-size:12.5px;line-height:1.7"></textarea></div></div>`;
+    $('page-body').innerHTML = `<div class="raw-card">
+      <div class="raw-top">
+        <span class="raw-dot on"></span><span class="raw-dot"></span><span class="raw-dot"></span>
+        <span class="raw-name">config.json</span>
+        <span class="raw-hint">Stored secrets appear empty &mdash; leave them empty to keep the saved value.</span>
+      </div>
+      <textarea id="raw-json" spellcheck="false" aria-label="Raw configuration JSON"></textarea>
+    </div>
+    <p class="raw-foot">Edit the JSON, then <b>Apply JSON</b> to load it into the editor, or press <kbd>Ctrl S</kbd> after applying to write it to disk.</p>`;
     $('raw-json').value = JSON.stringify(CFG, null, 2);
   }
 
