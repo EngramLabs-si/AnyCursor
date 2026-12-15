@@ -210,7 +210,7 @@ $total = 0
 $missing = 0
 foreach ($dir in $roots) {
   Get-ChildItem -Path $dir -Filter "*.lnk" -Recurse -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match 'cursor' } |
+    Where-Object { $_.Name -match 'cursor|grok' } |
     ForEach-Object {
       try {
         $shortcut = $shell.CreateShortcut($_.FullName)
@@ -296,7 +296,7 @@ try {
 $missing = 0
 foreach ($dir in $roots) {
   Get-ChildItem -Path $dir -Filter "*.lnk" -Recurse -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match 'cursor' } |
+    Where-Object { $_.Name -match 'cursor|grok' } |
     ForEach-Object {
       try {
         $shortcut = $shell.CreateShortcut($_.FullName)

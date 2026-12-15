@@ -63,7 +63,7 @@ $changed = @()
 
 foreach ($dir in $roots) {
   $links = Get-ChildItem -Path $dir -Filter "*.lnk" -Recurse -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -like "*Cursor*" -or $_.Name -like "*cursor*" }
+    Where-Object { $_.Name -match 'cursor|grok' }
 
   foreach ($link in $links) {
     try {
