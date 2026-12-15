@@ -26,6 +26,11 @@ function buildRegistry(config) {
     if (byAlias.has(modelId)) {
       return { route: 'byok', model: byAlias.get(modelId), legacy: true };
     }
+    // The model id is what /v1/models advertises, so it must resolve too;
+    // models without legacyIds otherwise fall through to native passthrough.
+    if (byId.has(modelId)) {
+      return { route: 'byok', model: byId.get(modelId), legacy: true };
+    }
     if (config.routing.nativePassthrough && config.routing.onUnknownModel === 'native') {
       return { route: 'native' };
     }

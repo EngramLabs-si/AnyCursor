@@ -391,9 +391,9 @@ This is Grok Build's own internal switch for pointing the desktop app at another
 
 From 3.34 Grok Build can talk to an OpenAI-compatible endpoint without the launch flag. AnyCursor writes that endpoint as a private-inference config and applies a small, reversible client patch so the release build accepts it:
 
-- `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` lists the gateway (`/v1`, `responses` backend) and every enabled AnyCursor model with its context window. Select the model in Grok Build's picker; it is sent to the gateway as-is.
-- `scripts/patch-grok-build.js` patches two bundled files: the Molten engine (`molten\dist\engine\engine.cjs`) and the agent-host daemon (`...\cursor-agent-host\...\daemon.cjs`). It makes the engine accept private inference without a paid team, unlocks the model picker, feeds the picker the models from the config instead of Cursor's account catalog, and admits each run locally instead of asking Cursor's account server for usage.
-- Every patched file is copied to `%LOCALAPPDATA%\AnyCursor\backups\grok-build\` before the first write. `node scripts/patch-grok-build.js --restore` puts the originals back, and `--check` reports what is applied.
+- `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` lists the gateway (`/v1`, `responses` backend) and every enabled AnyCursor model with the dashboard's context window, long-context threshold, output limit, vision flag and reasoning effort tiers. Those fields become the model's Context and Reasoning switches in the picker and the per-model details.
+- `scripts/patch-grok-build.js` patches two bundled files: the Molten engine (`molten\dist\engine\engine.cjs`) and the agent-host daemon (`...\cursor-agent-host\...\daemon.cjs`). It makes the engine accept private inference without a paid team, unlocks the model picker, adds the AnyCursor models to Grok Build's own catalog and admits each run locally instead of asking Cursor's account server for usage. Grok Build's native models stay in the picker.
+- Every patched file is copied to `%LOCALAPPDATA%\AnyCursor\backups\grok-build\` before the first write. `--restore` puts the originals back (or, when a file was patched before the backup existed, reverses the patch set in place). `--check` reports what is applied.
 
 Run it yourself at any time:
 
