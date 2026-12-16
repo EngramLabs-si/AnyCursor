@@ -123,24 +123,39 @@ A public bind without a token refuses to start. The supported remote paths are:
 `gateway.allowInsecureRemote: true` is an explicit operator override. Use it
 only behind another network control you trust.
 
-## Client updates and telemetry
+## Client updates, compatibility and telemetry
 
-AnyCursor does not patch Grok Build's client. The integration is a launch flag
-(`--test-backend-url`) on ordinary user shortcuts plus an external gateway
-supervised by a per-user task. Grok Build updates replace Grok Build's own files; they
-cannot corrupt AnyCursor code, and AnyCursor never writes into
-`resources/app`.
+AnyCursor does not redistribute Grok Build or ship modified Grok Build code.
+Grok Build 3.33 and older are routed with a launch flag (`--test-backend-url`)
+on ordinary user shortcuts plus an external gateway supervised by a per-user
+task. **Grok Build 3.34 and newer ignore that flag in release builds**, so
+AnyCursor writes `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml`
+from the dashboard models and applies a small, local, reversible compatibility
+setup to two bundled files (the Molten engine and the agent-host daemon).
+Grok Build's six checksum-listed workbench/extension-host files are never
+modified, so its installation-integrity checks pass.
 
-**Shortcut guard.** The hidden Gateway Watchdog checks every minute. It:
+Every file touched by the compatibility script is copied to
+`%LOCALAPPDATA%\AnyCursor\backups\grok-build\` before the first write;
+`node scripts/patch-grok-build.js --restore` restores the originals and
+`--check` reports what is applied. A Grok Build update replaces its own files;
+the compatibility script checks its anchors and reports drift instead of
+writing a broken file.
 
-1. re-applies the flag when Grok Build's version changes or a shortcut loses it;
-2. inspects the command line of the running main `Cursor.exe` process;
-3. if Grok Build is running without the flag, repairs the shortcuts, writes
-   `state/client-alert.json`, shows a Windows notification and surfaces the
-   warning in the dashboard;
-4. clears the alert once a Grok Build process is seen with the flag.
+**Watchdog.** The hidden Gateway Watchdog checks every minute. It:
 
-A running process cannot be fixed in place; the alert says to restart Grok Build.
+1. re-applies the shortcut flag when an older Grok Build's version changes or
+   a shortcut loses it;
+2. on Grok Build 3.34+ re-applies the compatibility script when the engine or
+   daemon changes and keeps the private-inference TOML in step with the
+   dashboard models;
+3. records client routing (`private-inference`, `launch-flag` or `none`) in
+   `/api/status` and the dashboard;
+4. surfaces warnings for a client that is running without a supported route
+   (older builds only; 3.34+ does not need the flag).
+
+A running process cannot be fixed in place; the alert says to restart Grok
+Build.
 
 **Telemetry.** Grok Build sends analytics, metrics, traces and log uploads through
 the same backend URL as inference. With `privacy.blockTelemetry` enabled
@@ -160,20 +175,24 @@ other applications.
 configuration sanctioned. Blocking diagnostics does not guarantee that Grok Build's
 own account or abuse systems will never act on unusual usage. Do not share
 Grok Build accounts or tokens, and do not use the gateway to serve Grok Build's paid
-models to other people.
+models to other people. Use AnyCursor in line with the terms of the services you
+connect to.
 
-**Residual risk.** `--test-backend-url` is an internal Grok Build switch. If a
-release removes it, AnyCursor cannot force routing from inside the client.
-Shortcut repair will fail visibly; check `AnyCursor: Doctor` and the release
-notes before upgrading Grok Build.
+**Residual risk.** `--test-backend-url` is deprecated for Grok Build 3.34+, and
+the private-inference path and two bundled files are Grok Build internals, not a
+public API. A future build can change them; the compatibility script then refuses
+that patch and logs the unmatched anchor instead of pretending to work. Check
+`node scripts/patch-grok-build.js --check` and the release notes before upgrading
+Grok Build.
 
 ## Out of scope
 
 - a compromised host, root/admin account or malware inside the trust boundary;
 - anyone who can read `host.key` or the owner token;
-- Grok Build's own backend, account decisions and client updates beyond the launch
-  flag; telemetry that traverses the gateway is blocked, but direct endpoints
-  and Grok Build's fraud systems are not controlled here;
+- Grok Build's own backend, account decisions and client updates beyond the local
+  compatibility setup and launch flag; telemetry that traverses the gateway is
+  blocked, but direct endpoints and Grok Build's fraud systems are not controlled
+  here;
 - provider-side logging, retention and abuse policies;
 - denial of service at the network layer (use a firewall / proxy).
 
