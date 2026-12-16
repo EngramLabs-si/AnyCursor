@@ -211,6 +211,11 @@
 
   /* ---------------- page ---------------- */
   .page { flex: 1; padding: 34px 38px 170px; }
+  .page-foot {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px;
+    margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px;
     font-family: var(--display); font-size: 11px; font-weight: 600;
@@ -808,6 +813,10 @@
       <div class="page-head" id="page-head"></div>
       <div class="toolbar" id="page-tools"></div>
       <div id="page-body"></div>
+      <footer class="page-foot">
+        <span>&copy; 2026 Engram Labs. All rights reserved.</span>
+        <span>AnyCursor is a project of Engram Labs.</span>
+      </footer>
     </div>
 
     <div class="savebar" id="savebar">
