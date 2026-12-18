@@ -90,6 +90,16 @@
   .icon.line { background:var(--paper); box-shadow:4px 4px 0 var(--line); }
   .card h3 { font-size:18px; margin:0 0 8px; }
   .card p { font-size:14px; line-height:1.6; color:var(--soft); margin:0; }
+  .updates { display:grid; gap:14px; }
+  .update { display:grid; grid-template-columns:minmax(132px, 176px) minmax(0,1fr); gap:clamp(14px, 2.4vw, 26px); padding:clamp(16px, 2.2vw, 22px) clamp(16px, 2.4vw, 24px); background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:5px 5px 0 #EDEDEA; }
+  .update:first-child { border-color:var(--orange); box-shadow:5px 5px 0 var(--softo); }
+  .update-meta { display:flex; flex-direction:column; gap:6px; }
+  .update-version { font-family:"Space Grotesk", "IBM Plex Sans", sans-serif; font-weight:700; font-size:16px; line-height:1.2; color:var(--deep); }
+  .update-date { font:500 10.5px/1.5 "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); }
+  .update h3 { font-size:17px; margin:0 0 6px; line-height:1.3; }
+  .update p, .update ul { margin:0; color:var(--soft); font-size:14px; line-height:1.65; }
+  .update ul { padding-left:18px; margin-top:6px; }
+  .update li { margin:2px 0; }
   .facts { display:grid; grid-template-columns:minmax(110px, 190px) minmax(0,1fr); gap:10px 18px; margin:0; padding:clamp(16px, 2.4vw, 22px) clamp(16px, 2.6vw, 24px); background:var(--surface); border:1px solid var(--line); border-radius:14px; }
   .facts dt { color:var(--soft); font-size:14px; }
   .facts dd { margin:0; font-size:14px; }
@@ -180,6 +190,8 @@
     summary { padding:14px 15px; font-size:14px; }
     details p { padding:0 15px 14px; }
     .doc-card { padding:14px 16px; }
+    .update { grid-template-columns:1fr; gap:8px; }
+    .update-meta { flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:6px 12px; }
     footer .engram img { width:250px; }
   }
   @media (max-width: 420px) {
@@ -289,6 +301,7 @@
   <nav aria-label="Sections">
     <a href="#what">What it is</a>
     <a href="#how">How it works</a>
+    <a href="#updates">Updates</a>
     <a href="#faq">FAQ</a>
     <a href="https://github.com/EngramLabs-si/AnyCursor/blob/main/README.md">Docs</a>
   </nav>
@@ -334,6 +347,76 @@
     <div class="card"><div class="icon orange">1</div><h3>Ready for Grok Build 3.34</h3><p>Grok Build 3.34+ release builds ignore the old launch flag. AnyCursor writes its private-inference config from your dashboard models, backs up originals before any local compatibility change, and restores them with one command.</p></div>
     <div class="card"><div class="icon dark">2</div><h3>Model details that work</h3><p>Context window switches, reasoning effort tiers, provider labels and tooltips come from the dashboard and models.dev. Native Grok Build models stay in the picker, and the Context Usage ring now populates.</p></div>
     <div class="card"><div class="icon line">3</div><h3>Dashboard rework</h3><p>A new layout matched to the AnyCursor site: reworked sidebar and top bar, model and provider cards, a dark Raw JSON editor, custom scrollbars and a clean mobile layout.</p></div>
+  </div>
+</section>
+
+<section id="updates">
+  <div class="sec-head"><div class="eyebrow">Changelog</div><h2>Updates &amp; fixes</h2></div>
+  <p class="section-note">Recent AnyCursor fixes and releases. Local Grok Build compatibility patches are backed up before writing and can be restored with one command.</p>
+  <div class="updates">
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">main &middot; latest</span>
+        <span class="update-date">December 18, 2026</span>
+      </div>
+      <div>
+        <h3>F6 focus error fixed in Grok Build 3.34.23</h3>
+        <p>In the horizontal layout there is no registered activity bar, so F6 / Shift+F6 could fail with <code>Unknown part workbench.parts.activitybar</code>. The workbench compatibility patch now treats that missing part as unfocused, letting focus cycling skip it, and keeps the desktop workbench checksum in <code>product.json</code> aligned so installation-integrity checks pass. Restart Grok Build to load the fix.</p>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">0.6.0 &middot; Relay</span>
+        <span class="update-date">December 16, 2026</span>
+      </div>
+      <div>
+        <h3>Grok Build 3.34 support and dashboard rework</h3>
+        <ul>
+          <li>Routes Grok Build 3.34+ through the private-inference config and puts AnyCursor models back alongside the native picker.</li>
+          <li>Adds context-window switches, reasoning effort tiers, provider labels and tooltips; fixes served model ID resolution and the Context Usage ring.</li>
+          <li>Reworks the dashboard in the AnyCursor theme and ships Linux server packages as an explicit alpha.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">0.5.4 &middot; 0.5.3</span>
+        <span class="update-date">November 3, 2026</span>
+      </div>
+      <div>
+        <h3>Safer Windows lifecycle and telemetry blocking</h3>
+        <ul>
+          <li>Telemetry is blocked at the gateway by default, and the shortcut guard repairs shortcuts and interrupted Grok Build updates.</li>
+          <li>The watchdog runs inside the hidden windowless process, so routine checks no longer flash a console window.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">0.5.2 &middot; 0.5.0</span>
+        <span class="update-date">November 2, 2026</span>
+      </div>
+      <div>
+        <h3>Encrypted secrets, ABAC and API hardening</h3>
+        <ul>
+          <li>Provider secrets are encrypted, ABAC scopes control API access, and API hardening protects gateway exposure.</li>
+          <li>The Windows host key moved into Credential Manager, keeping encryption keys out of the config folder.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">0.3.7 &middot; 0.3.0</span>
+        <span class="update-date">October 31 &ndash; November 1, 2026</span>
+      </div>
+      <div>
+        <h3>Gateway reliability and model tooling</h3>
+        <ul>
+          <li>Tool schemas are normalized before provider requests and the gateway watchdog runs independently of the extension host.</li>
+          <li>Model details auto-fill from models.dev, and the dashboard tracks per-model usage with a donut panel.</li>
+        </ul>
+      </div>
+    </article>
   </div>
 </section>
 
