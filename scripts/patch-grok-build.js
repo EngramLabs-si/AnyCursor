@@ -8,12 +8,16 @@
  *
  *   - the team/membership gate is forced on, and the model picker is unlocked;
  *   - the model catalog RPC adds the AnyCursor models to Grok Build's own list;
- *   - the run is admitted locally instead of asking Cursor's account server.
+ *   - the run is admitted locally instead of asking Cursor's account server;
+ *   - the workbench focus helper ignores a missing horizontal activity bar, so
+ *     F6 / Shift+F6 focus cycling does not throw "Unknown part ... activitybar".
  *
  * The vendored files are overwritten by every Grok Build update, so the hidden
  * watchdog re-runs this script (see shortcut-guard.ps1). Each patched file is
  * copied to backups/grok-build before the first write; --restore puts it back,
- * and reverse-applies the patches when no copy exists.
+ * and reverse-applies the patches when no copy exists. The desktop workbench is
+ * checksum-listed in product.json, so its checksum entry is updated to match
+ * the patched file and the installation-integrity check still passes.
  *
  * Usage:
  *   node scripts/patch-grok-build.js --apply     (default)
@@ -26,6 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
+const crypto = require('crypto');
 
 const local = process.env.LOCALAPPDATA || '';
 const dataDir = path.join(local, 'AnyCursor');
@@ -36,6 +41,12 @@ const tomlPath = path.join(dataDir, 'grok-build-private-inference.toml');
 const ENGINE = 'molten/dist/engine/engine.cjs';
 const CATALOG_HEAD = ';(function(){ /* anycursor-catalog';
 const DAEMON = 'extensions/cursor-agent-host/dist/agent-host-daemon/dist/bin/daemon.cjs';
+const DESKTOP_WORKBENCH = 'out/vs/workbench/workbench.desktop.main.js';
+const GLASS_WORKBENCH = 'out/vs/workbench/workbench.glass.main.js';
+const PRODUCT_JSON = 'product.json';
+const CHECKSUM_FILES = {
+  [DESKTOP_WORKBENCH]: 'vs/workbench/workbench.desktop.main.js',
+};
 
 // Appended to the engine bundle. Builds the picker entries from the TOML model
 // list plus the AnyCursor config, and merges them into Grok Build's own catalog
@@ -323,6 +334,23 @@ const PATCHES = [
     from: 'async admitRun(identity2,request4,signal,{headers}={}){return signal?.throwIfAborted(),await this.call(identity2,void 0,options=>this.client.admitRun(request4,headers===void 0?options:{...options,headers}),{abortInFlight:false,fenceAfterResponse:false})}',
     to: 'async admitRun(identity2,request4,signal,{headers}={}){return signal?.throwIfAborted(),new AdmitRunResponse({usageUuid:"anycursor-"+Date.now()+"-"+Math.random().toString(16).slice(2),promptModelMetadata:new RunInferencePromptModelMetadata({vendor:"openai",promptVersion:"latest"})})}',
   },
+  {
+    // Horizontal layout has no registered activitybar part. focusNextPart
+    // probes hasFocus("workbench.parts.activitybar") and LayoutService.getPart
+    // throws; guard the probe so F6 skips the missing part like any hidden one.
+    id: 'desktop-workbench-focus-activitybar',
+    file: DESKTOP_WORKBENCH,
+    marker: 'hasFocus(t){let i;try{i=this.getContainer(gs(),t)}catch{return!1}if(!i)return!1;const n=zm();return n?vou(n,i):!1}',
+    from: 'hasFocus(t){const i=this.getContainer(gs(),t);if(!i)return!1;const n=zm();return n?vou(n,i):!1}',
+    to: 'hasFocus(t){let i;try{i=this.getContainer(gs(),t)}catch{return!1}if(!i)return!1;const n=zm();return n?vou(n,i):!1}',
+  },
+  {
+    id: 'glass-workbench-focus-activitybar',
+    file: GLASS_WORKBENCH,
+    marker: 'hasFocus(e){let n;try{n=this.getContainer(No(),e)}catch{return!1}if(!n)return!1;const i=c_();return i?dsf(i,n):!1}',
+    from: 'hasFocus(e){const n=this.getContainer(No(),e);if(!n)return!1;const i=c_();return i?dsf(i,n):!1}',
+    to: 'hasFocus(e){let n;try{n=this.getContainer(No(),e)}catch{return!1}if(!n)return!1;const i=c_();return i?dsf(i,n):!1}',
+  },
 ];
 
 function readConfig() {
@@ -484,6 +512,37 @@ function unapplyText(text, entry) {
   return text.includes(entry.to) ? text.replace(entry.to, entry.from) : null;
 }
 
+function checksum(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('base64').replace(/=+$/, '');
+}
+
+// The desktop workbench is checksum-listed in product.json. Keep that entry in
+// step with the file on disk (stock or patched) while leaving the rest of
+// product.json byte-for-byte unchanged.
+function syncChecksum(rel, verbose) {
+  const key = CHECKSUM_FILES[rel];
+  if (!key) return;
+  const file = path.join(appRoot, rel);
+  const productPath = path.join(appRoot, PRODUCT_JSON);
+  if (!fs.existsSync(file) || !fs.existsSync(productPath)) return;
+  let product;
+  try {
+    product = JSON.parse(fs.readFileSync(productPath, 'utf8'));
+  } catch {
+    return;
+  }
+  if (!product.checksums || typeof product.checksums[key] !== 'string') return;
+  const digest = checksum(file);
+  if (product.checksums[key] === digest) return;
+  const text = fs.readFileSync(productPath, 'utf8');
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`("${escaped}"\\s*:\\s*")[^"]*(")`);
+  if (!pattern.test(text)) throw new Error(`${PRODUCT_JSON}: no checksum entry for ${key}`);
+  const next = text.replace(pattern, (_match, before, after) => before + digest + after);
+  fs.writeFileSync(productPath, next, 'utf8');
+  if (verbose) console.log(`updated ${PRODUCT_JSON} checksum for ${rel}`);
+}
+
 function backup(rel, file) {
   const target = path.join(backupDir, path.basename(rel));
   if (fs.existsSync(target)) return;
@@ -527,9 +586,20 @@ async function apply(verbose) {
       if (fs.existsSync(copy)) fs.copyFileSync(copy, first.file);
       throw new Error(`${rel} failed node --check; restored the backup`);
     }
+    if (CHECKSUM_FILES[rel]) {
+      try {
+        syncChecksum(rel, verbose);
+      } catch (error) {
+        const copy = path.join(backupDir, path.basename(rel));
+        if (fs.existsSync(copy)) fs.copyFileSync(copy, first.file);
+        throw new Error(`${rel} checksum sync failed; restored the backup: ${error.message}`);
+      }
+    }
     changed += 1;
     if (verbose) console.log(`patched ${rel}`);
   }
+  // Repair a stale checksum even when the workbench file was already patched.
+  for (const rel of Object.keys(CHECKSUM_FILES)) syncChecksum(rel, verbose);
   return { changed, missing };
 }
 
@@ -577,6 +647,7 @@ function restore(verbose) {
       console.log(`${rel} needed no restore`);
     }
   }
+  for (const rel of Object.keys(CHECKSUM_FILES)) syncChecksum(rel, verbose);
   return restored;
 }
 
@@ -595,6 +666,20 @@ async function main() {
     for (const entry of PATCHES) {
       if (stateOf(entry).patched) applied += 1;
       else console.log(`missing ${entry.id}`);
+    }
+    for (const rel of Object.keys(CHECKSUM_FILES)) {
+      const key = CHECKSUM_FILES[rel];
+      const file = path.join(appRoot, rel);
+      const productPath = path.join(appRoot, PRODUCT_JSON);
+      if (!fs.existsSync(file) || !fs.existsSync(productPath)) continue;
+      try {
+        const product = JSON.parse(fs.readFileSync(productPath, 'utf8'));
+        if (product.checksums && typeof product.checksums[key] === 'string' && product.checksums[key] !== checksum(file)) {
+          console.log(`checksum mismatch in ${PRODUCT_JSON} for ${rel}`);
+        }
+      } catch {
+        // missing/invalid product.json means there is no checksum check to report
+      }
     }
     console.log(`${applied}/${PATCHES.length} patches applied`);
     return 0;

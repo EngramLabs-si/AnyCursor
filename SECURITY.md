@@ -131,9 +131,13 @@ on ordinary user shortcuts plus an external gateway supervised by a per-user
 task. **Grok Build 3.34 and newer ignore that flag in release builds**, so
 AnyCursor writes `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml`
 from the dashboard models and applies a small, local, reversible compatibility
-setup to two bundled files (the Molten engine and the agent-host daemon).
-Grok Build's six checksum-listed workbench/extension-host files are never
-modified, so its installation-integrity checks pass.
+setup to the Molten engine, the agent-host daemon, and the workbench focus
+helper (`out\vs\workbench\workbench.desktop.main.js` and
+`workbench.glass.main.js`). The desktop workbench's checksum entry in
+`product.json` is kept in step with the file on disk, so its
+installation-integrity checks pass; the other five checksum-listed
+workbench/extension-host files stay stock. The workbench change only guards the
+F6 / Shift+F6 part-focus probe against a missing horizontal activity bar.
 
 Every file touched by the compatibility script is copied to
 `%LOCALAPPDATA%\AnyCursor\backups\grok-build\` before the first write;
@@ -146,9 +150,9 @@ writing a broken file.
 
 1. re-applies the shortcut flag when an older Grok Build's version changes or
    a shortcut loses it;
-2. on Grok Build 3.34+ re-applies the compatibility script when the engine or
-   daemon changes and keeps the private-inference TOML in step with the
-   dashboard models;
+2. on Grok Build 3.34+ re-applies the compatibility script when the engine,
+   daemon or workbench files change and keeps the private-inference TOML in
+   step with the dashboard models;
 3. records client routing (`private-inference`, `launch-flag` or `none`) in
    `/api/status` and the dashboard;
 4. surfaces warnings for a client that is running without a supported route
@@ -179,7 +183,7 @@ models to other people. Use AnyCursor in line with the terms of the services you
 connect to.
 
 **Residual risk.** `--test-backend-url` is deprecated for Grok Build 3.34+, and
-the private-inference path and two bundled files are Grok Build internals, not a
+the private-inference path and bundled workbench files are Grok Build internals, not a
 public API. A future build can change them; the compatibility script then refuses
 that patch and logs the unmatched anchor instead of pretending to work. Check
 `node scripts/patch-grok-build.js --check` and the release notes before upgrading

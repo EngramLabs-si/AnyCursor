@@ -241,7 +241,7 @@
         {
           "@type": "Question",
           "name": "Is AnyCursor the same as Cursor or Grok Build?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party open-source project that adds a BYOK model gateway to that editor; it does not redistribute or ship modified Grok Build code; on Grok Build 3.34+ it writes a local private-inference config and applies a small, local, reversible compatibility setup with backups (restore with one command). Grok Build's checksum-listed workbench files stay untouched." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party open-source project that adds a BYOK model gateway to that editor; it does not redistribute or ship modified Grok Build code; on Grok Build 3.34+ it writes a local private-inference config and applies a small, local, reversible compatibility setup with backups (restore with one command), keeping the desktop workbench's product.json checksum aligned so installation-integrity checks pass." }
         },
         {
           "@type": "Question",
@@ -340,7 +340,7 @@
 <section id="how">
   <div class="sec-head"><div class="eyebrow">Three pieces</div><h2>How it works</h2></div>
   <div class="cards">
-    <div class="card"><div class="icon orange">1</div><h3>Native stays native</h3><p>The Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are. On Grok Build 3.34+ a small local compatibility setup is backed up first and reversible; Grok Build's checksum-listed workbench files stay untouched.</p></div>
+    <div class="card"><div class="icon orange">1</div><h3>Native stays native</h3><p>The Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are. On Grok Build 3.34+ a small local compatibility setup is backed up first and reversible; the desktop workbench checksum in <code>product.json</code> is kept aligned so installation-integrity checks pass.</p></div>
     <div class="card"><div class="icon dark">2</div><h3>Your models, routed</h3><p>The gateway speaks the editor's backend protocol. Native models pass through untouched; the models you configure go to your provider with your keys.</p></div>
     <div class="card"><div class="icon line">3</div><h3>Private by default</h3><p>Keys are encrypted at rest, telemetry is blocked by default, and a public bind without an access token refuses to start.</p></div>
   </div>
@@ -379,7 +379,7 @@
   <p>AnyCursor is an open-source, self-hosted model gateway and Grok Build (formerly Cursor) extension by Engram Labs. It lets you use your own API keys and models while keeping the editor's native Agent, tools, MCP servers, subagents, approvals and history.</p></details>
 
   <details><summary>Is AnyCursor the same as Cursor or Grok Build?</summary>
-  <p>No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party open-source project that adds a BYOK model gateway to that editor; it does not redistribute or ship modified Grok Build code; on Grok Build 3.34+ it writes a local private-inference config and applies a small, local, reversible compatibility setup with backups (restore with one command). Grok Build's checksum-listed workbench files stay untouched.</p></details>
+  <p>No. Cursor is the AI code editor that was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party open-source project that adds a BYOK model gateway to that editor; it does not redistribute or ship modified Grok Build code; on Grok Build 3.34+ it writes a local private-inference config and applies a small, local, reversible compatibility setup with backups (restore with one command), keeping the desktop workbench's <code>product.json</code> checksum aligned so installation-integrity checks pass.</p></details>
 
   <details><summary>Is AnyCursor free?</summary>
   <p>Yes. AnyCursor is MIT licensed and free to self-host. You pay only your own model provider for inference.</p></details>

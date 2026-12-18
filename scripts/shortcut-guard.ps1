@@ -165,16 +165,20 @@ function Repair-InterruptedUpdate([string]$exePath) {
 
 Repair-InterruptedUpdate $exe
 
-# Grok Build replaces its Molten engine and agent-host daemon on every update,
-# which drops the AnyCursor patches. Re-apply them when the installed files
-# change; patched sessions only pick them up on the next Grok Build start.
+# Grok Build replaces its Molten engine, agent-host daemon and workbench bundles
+# on every update, which drops the AnyCursor patches. Re-apply them when the
+# installed files change; patched sessions only pick them up on the next Grok
+# Build start.
 function Update-GrokBuildPatch([string]$exePath) {
   $app = Join-Path (Split-Path $exePath -Parent) "resources\app"
   $patch = Join-Path $PSScriptRoot "patch-grok-build.js"
   if (-not (Test-Path $patch) -or -not (Test-Path $app)) { return }
   $targets = @(
     (Join-Path $app "molten\dist\engine\engine.cjs"),
-    (Join-Path $app "extensions\cursor-agent-host\dist\agent-host-daemon\dist\bin\daemon.cjs")
+    (Join-Path $app "extensions\cursor-agent-host\dist\agent-host-daemon\dist\bin\daemon.cjs"),
+    (Join-Path $app "out\vs\workbench\workbench.desktop.main.js"),
+    (Join-Path $app "out\vs\workbench\workbench.glass.main.js"),
+    (Join-Path $app "product.json")
   )
   $fingerprint = (@($targets | ForEach-Object {
     if (Test-Path $_) { $file = Get-Item $_; "$($file.Length):$($file.LastWriteTimeUtc.Ticks)" } else { "missing" }
