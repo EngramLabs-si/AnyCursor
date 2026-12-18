@@ -356,7 +356,7 @@
   <div class="updates">
     <article class="update">
       <div class="update-meta">
-        <span class="update-version">main &middot; latest</span>
+        <span class="update-version">Latest update</span>
         <span class="update-date">December 18, 2026</span>
       </div>
       <div>
@@ -366,8 +366,8 @@
     </article>
     <article class="update">
       <div class="update-meta">
-        <span class="update-version">0.6.0 &middot; Relay</span>
-        <span class="update-date">December 16, 2026</span>
+        <span class="update-version">v0.6.0 &middot; Relay</span>
+        <span class="update-date">December 17, 2026</span>
       </div>
       <div>
         <h3>Grok Build 3.34 support and dashboard rework</h3>
@@ -380,41 +380,72 @@
     </article>
     <article class="update">
       <div class="update-meta">
-        <span class="update-version">0.5.4 &middot; 0.5.3</span>
+        <span class="update-version">v0.5.4</span>
         <span class="update-date">November 3, 2026</span>
       </div>
       <div>
-        <h3>Safer Windows lifecycle and telemetry blocking</h3>
-        <ul>
-          <li>Telemetry is blocked at the gateway by default, and the shortcut guard repairs shortcuts and interrupted Grok Build updates.</li>
-          <li>The watchdog runs inside the hidden windowless process, so routine checks no longer flash a console window.</li>
-        </ul>
+        <h3>Windowless watchdog</h3>
+        <p>The shortcut guard now runs inside the hidden watchdog process, so routine checks no longer flash a console window.</p>
       </div>
     </article>
     <article class="update">
       <div class="update-meta">
-        <span class="update-version">0.5.2 &middot; 0.5.0</span>
+        <span class="update-version">v0.5.3</span>
+        <span class="update-date">November 3, 2026</span>
+      </div>
+      <div>
+        <h3>Telemetry blocked by default</h3>
+        <p>Analytics, metrics, traces and log uploads are blocked at the gateway by default, and a shortcut guard keeps Grok Build shortcuts intact.</p>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">v0.5.2</span>
+        <span class="update-date">November 2, 2026</span>
+      </div>
+      <div>
+        <h3>Windows host key in Credential Manager</h3>
+        <p>The host encryption key moved into Windows Credential Manager, keeping encryption keys out of the config folder.</p>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">v0.5.0</span>
         <span class="update-date">November 2, 2026</span>
       </div>
       <div>
         <h3>Encrypted secrets, ABAC and API hardening</h3>
-        <ul>
-          <li>Provider secrets are encrypted, ABAC scopes control API access, and API hardening protects gateway exposure.</li>
-          <li>The Windows host key moved into Credential Manager, keeping encryption keys out of the config folder.</li>
-        </ul>
+        <p>Provider secrets are encrypted, ABAC scopes control API access, and API hardening protects gateway exposure.</p>
       </div>
     </article>
     <article class="update">
       <div class="update-meta">
-        <span class="update-version">0.3.7 &middot; 0.3.0</span>
-        <span class="update-date">October 31 &ndash; November 1, 2026</span>
+        <span class="update-version">v0.3.7</span>
+        <span class="update-date">November 1, 2026</span>
       </div>
       <div>
-        <h3>Gateway reliability and model tooling</h3>
-        <ul>
-          <li>Tool schemas are normalized before provider requests and the gateway watchdog runs independently of the extension host.</li>
-          <li>Model details auto-fill from models.dev, and the dashboard tracks per-model usage with a donut panel.</li>
-        </ul>
+        <h3>Reliable provider requests</h3>
+        <p>Tool schemas are normalized before provider requests, avoiding rejections from providers with stricter schema requirements.</p>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">v0.3.6</span>
+        <span class="update-date">November 1, 2026</span>
+      </div>
+      <div>
+        <h3>Independent gateway watchdog</h3>
+        <p>The gateway is supervised independently of the extension host, so it stays available even when extensions are not active.</p>
+      </div>
+    </article>
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-version">v0.3.0</span>
+        <span class="update-date">October 31, 2026</span>
+      </div>
+      <div>
+        <h3>Model details and usage tracking</h3>
+        <p>Model details auto-fill from models.dev, and the dashboard tracks per-model usage with a donut panel.</p>
       </div>
     </article>
   </div>
