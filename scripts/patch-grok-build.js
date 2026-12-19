@@ -14,10 +14,11 @@
  *
  * The vendored files are overwritten by every Grok Build update, so the hidden
  * watchdog re-runs this script (see shortcut-guard.ps1). Each patched file is
- * copied to backups/grok-build before the first write; --restore puts it back,
- * and reverse-applies the patches when no copy exists. The desktop workbench is
- * checksum-listed in product.json, so its checksum entry is updated to match
- * the patched file and the installation-integrity check still passes.
+ * copied to backups/grok-build/<version> before the first write; --restore puts
+ * it back, and reverse-applies the patches when no copy exists. The desktop
+ * workbench is checksum-listed in product.json, so its checksum entry is
+ * updated to match the patched file and the installation-integrity check still
+ * passes.
  *
  * Usage:
  *   node scripts/patch-grok-build.js --apply     (default)
@@ -266,30 +267,30 @@ const PATCHES = [
   {
     id: 'engine-inference-state',
     file: ENGINE,
-    marker: 'function Bvt(r){return "forced"}',
-    from: 'function Bvt(r){return r===void 0?"none":r.privateInference?"forced":r.privateInferenceSwitch===!0?"can-switch":"none"}function',
-    to: 'function Bvt(r){return "forced"}function',
+    marker: /function [A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*\)\{return "forced"\}function/,
+    pattern: /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{return \2===void 0\?"none":\2\.privateInference\?"forced":\2\.privateInferenceSwitch===!0\?"can-switch":"none"\}function/,
+    to: 'function $1($2){return "forced"}function',
   },
   {
     id: 'engine-inference-membership',
     file: ENGINE,
-    marker: 't=new Set,n="forced",s=!0,',
-    from: 't=new Set,n="unknown",s=!0,',
-    to: 't=new Set,n="forced",s=!0,',
+    marker: /t=new Set,[A-Za-z_$][\w$]*="forced",s=!0,/,
+    pattern: /(t=new Set,)([A-Za-z_$][\w$]*)="unknown"(,s=!0,)/,
+    to: '$1$2="forced"$3',
   },
   {
     id: 'engine-inference-enabled',
     file: ENGINE,
-    marker: 'a=()=>e===null?"enabled"',
-    from: 'a=()=>e===null?"disabled":wSe(n,',
-    to: 'a=()=>e===null?"enabled":wSe(n,',
+    marker: /a=\(\)=>e===null\?"enabled":/,
+    pattern: /(a=\(\)=>e===null\?")(?:disabled)(":)/,
+    to: '$1enabled$2',
   },
   {
     id: 'engine-picker-unlocked',
     file: ENGINE,
-    marker: 'JOs(r){return{kind:"full"}}',
-    from: 'JOs(r){let{membership:e,arms:t}=r;return e===null?{kind:"full"}:e.type==="express"?{kind:"restricted"}:e.type!=="free"||e.teamMember!==!1?{kind:"full"}:{kind:"locked",model:t.serverLock??lra(t.known?t.lockedModelVariant:null)}}',
-    to: 'JOs(r){return{kind:"full"}}',
+    marker: /function [A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*\)\{return\{kind:"full"\}\}/,
+    pattern: /function ([A-Za-z_$][\w$]*)\(([A-Za-z_$][\w$]*)\)\{let\{membership:([A-Za-z_$][\w$]*),arms:([A-Za-z_$][\w$]*)\}=\2;return \3===null\?\{kind:"full"\}:\3\.type==="express"\?\{kind:"restricted"\}:\3\.type!=="free"\|\|\3\.teamMember!==!1\?\{kind:"full"\}:\{kind:"locked",model:\4\.serverLock\?\?[A-Za-z_$][\w$]*\(\4\.known\?\4\.lockedModelVariant:null\)\}\}/,
+    to: 'function $1($2){return{kind:"full"}}',
   },
   {
     id: 'engine-models-rpc',
@@ -308,9 +309,9 @@ const PATCHES = [
   {
     id: 'engine-models-event',
     file: ENGINE,
-    marker: 'le.emit("models",globalThis.__anycursorMerge?',
-    from: 'at=u.subscribe(Pe=>le.emit("models",Pe)),',
-    to: 'at=u.subscribe(Pe=>le.emit("models",globalThis.__anycursorMerge?globalThis.__anycursorMerge(Pe,globalThis.__anycursorCatalog&&globalThis.__anycursorCatalog()):Pe)),',
+    marker: /\.emit\("models",globalThis\.__anycursorMerge\?/,
+    pattern: /([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\.subscribe\(([A-Za-z_$][\w$]*)=>([A-Za-z_$][\w$]*)\.emit\("models",\3\)\),/,
+    to: '$1=$2.subscribe($3=>$4.emit("models",globalThis.__anycursorMerge?globalThis.__anycursorMerge($3,globalThis.__anycursorCatalog&&globalThis.__anycursorCatalog()):$3)),',
   },
   {
     id: 'engine-catalog',
@@ -331,7 +332,7 @@ const PATCHES = [
     id: 'daemon-usage-admission',
     file: DAEMON,
     marker: 'new AdmitRunResponse({usageUuid:"anycursor-"',
-    from: 'async admitRun(identity2,request4,signal,{headers}={}){return signal?.throwIfAborted(),await this.call(identity2,void 0,options=>this.client.admitRun(request4,headers===void 0?options:{...options,headers}),{abortInFlight:false,fenceAfterResponse:false})}',
+    pattern: /async admitRun\(identity2,request4,signal,\{headers\}=\{\}\)\{return signal\?\.throwIfAborted\(\),await this\.call\(identity2,void 0,options=>this\.client\.admitRun\(request4,headers===void 0\?options:\{\.\.\.options,headers\}\),\{abortInFlight:false,\s*fenceAfterResponse:false\}\)\}/,
     to: 'async admitRun(identity2,request4,signal,{headers}={}){return signal?.throwIfAborted(),new AdmitRunResponse({usageUuid:"anycursor-"+Date.now()+"-"+Math.random().toString(16).slice(2),promptModelMetadata:new RunInferencePromptModelMetadata({vendor:"openai",promptVersion:"latest"})})}',
   },
   {
@@ -340,16 +341,16 @@ const PATCHES = [
     // throws; guard the probe so F6 skips the missing part like any hidden one.
     id: 'desktop-workbench-focus-activitybar',
     file: DESKTOP_WORKBENCH,
-    marker: 'hasFocus(t){let i;try{i=this.getContainer(gs(),t)}catch{return!1}if(!i)return!1;const n=zm();return n?vou(n,i):!1}',
-    from: 'hasFocus(t){const i=this.getContainer(gs(),t);if(!i)return!1;const n=zm();return n?vou(n,i):!1}',
-    to: 'hasFocus(t){let i;try{i=this.getContainer(gs(),t)}catch{return!1}if(!i)return!1;const n=zm();return n?vou(n,i):!1}',
+    marker: /hasFocus\([A-Za-z_$][\w$]*\)\{let [A-Za-z_$][\w$]*;try\{/,
+    pattern: /hasFocus\(([A-Za-z_$][\w$]*)\)\{const ([A-Za-z_$][\w$]*)=this\.getContainer\(([A-Za-z_$][\w$]*)\(\),\1\);if\(!\2\)return!1;const ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\(\);return \4\?([A-Za-z_$][\w$]*)\(\4,\2\):!1\}/,
+    to: 'hasFocus($1){let $2;try{$2=this.getContainer($3(),$1)}catch{return!1}if(!$2)return!1;const $4=$5();return $4?$6($4,$2):!1}',
   },
   {
     id: 'glass-workbench-focus-activitybar',
     file: GLASS_WORKBENCH,
-    marker: 'hasFocus(e){let n;try{n=this.getContainer(No(),e)}catch{return!1}if(!n)return!1;const i=c_();return i?dsf(i,n):!1}',
-    from: 'hasFocus(e){const n=this.getContainer(No(),e);if(!n)return!1;const i=c_();return i?dsf(i,n):!1}',
-    to: 'hasFocus(e){let n;try{n=this.getContainer(No(),e)}catch{return!1}if(!n)return!1;const i=c_();return i?dsf(i,n):!1}',
+    marker: /hasFocus\([A-Za-z_$][\w$]*\)\{let [A-Za-z_$][\w$]*;try\{/,
+    pattern: /hasFocus\(([A-Za-z_$][\w$]*)\)\{const ([A-Za-z_$][\w$]*)=this\.getContainer\(([A-Za-z_$][\w$]*)\(\),\1\);if\(!\2\)return!1;const ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\(\);return \4\?([A-Za-z_$][\w$]*)\(\4,\2\):!1\}/,
+    to: 'hasFocus($1){let $2;try{$2=this.getContainer($3(),$1)}catch{return!1}if(!$2)return!1;const $4=$5();return $4?$6($4,$2):!1}',
   },
 ];
 
@@ -472,7 +473,8 @@ async function writeToml() {
 function isPatched(text, entry) {
   // The catalog is a whole block appended at the end, so compare it verbatim:
   // any edit inside it makes the file look unpatched and get rewritten.
-  return entry.append ? text.endsWith(entry.append) : text.includes(entry.marker);
+  if (entry.append) return text.endsWith(entry.append);
+  return entry.marker instanceof RegExp ? entry.marker.test(text) : text.includes(entry.marker);
 }
 
 function stateOf(entry) {
@@ -543,8 +545,21 @@ function syncChecksum(rel, verbose) {
   if (verbose) console.log(`updated ${PRODUCT_JSON} checksum for ${rel}`);
 }
 
+function appVersion() {
+  try {
+    const version = JSON.parse(fs.readFileSync(path.join(appRoot, 'package.json'), 'utf8')).version;
+    return String(version || 'unknown').replace(/[^0-9A-Za-z._-]/g, '_');
+  } catch {
+    return 'unknown';
+  }
+}
+
+function backupPath(rel) {
+  return path.join(backupDir, appVersion(), path.basename(rel));
+}
+
 function backup(rel, file) {
-  const target = path.join(backupDir, path.basename(rel));
+  const target = backupPath(rel);
   if (fs.existsSync(target)) return;
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.copyFileSync(file, target);
@@ -568,21 +583,25 @@ async function apply(verbose) {
     }
     let text = first.text;
     let touched = false;
+    let failed = false;
     for (const entry of pending) {
       if (isPatched(text, entry)) continue;
       const next = applyText(text, entry);
       if (next === null) {
         missing.push(entry.id);
+        failed = true;
         continue;
       }
       text = next;
       touched = true;
     }
-    if (!touched) continue;
+    // Keep each file atomic: a stale anchor from a partial upstream change must
+    // not leave the bundle half patched.
+    if (failed || !touched) continue;
     backup(rel, first.file);
     fs.writeFileSync(first.file, text, 'utf8');
     if (!checkSyntax(first.file)) {
-      const copy = path.join(backupDir, path.basename(rel));
+      const copy = backupPath(rel);
       if (fs.existsSync(copy)) fs.copyFileSync(copy, first.file);
       throw new Error(`${rel} failed node --check; restored the backup`);
     }
@@ -590,13 +609,13 @@ async function apply(verbose) {
       try {
         syncChecksum(rel, verbose);
       } catch (error) {
-        const copy = path.join(backupDir, path.basename(rel));
+        const copy = backupPath(rel);
         if (fs.existsSync(copy)) fs.copyFileSync(copy, first.file);
         throw new Error(`${rel} checksum sync failed; restored the backup: ${error.message}`);
       }
     }
     changed += 1;
-    if (verbose) console.log(`patched ${rel}`);
+    if (verbose) console.log(`patched ${rel} (backup: ${backupPath(rel)})`);
   }
   // Repair a stale checksum even when the workbench file was already patched.
   for (const rel of Object.keys(CHECKSUM_FILES)) syncChecksum(rel, verbose);
@@ -610,7 +629,7 @@ function reverse(rel, file, entries) {
   let text = fs.readFileSync(file, 'utf8');
   let touched = false;
   for (const entry of entries) {
-    if (!text.includes(entry.marker)) continue;
+    if (!isPatched(text, entry)) continue;
     const next = unapplyText(text, entry);
     if (next === null) return false;
     text = next;
@@ -633,11 +652,11 @@ function restore(verbose) {
   for (const rel of [...new Set(PATCHES.map((patch) => patch.file))]) {
     const file = path.join(appRoot, rel);
     if (!fs.existsSync(file)) continue;
-    const copy = path.join(backupDir, path.basename(rel));
+    const copy = backupPath(rel);
     if (fs.existsSync(copy)) {
       fs.copyFileSync(copy, file);
       restored += 1;
-      if (verbose) console.log(`restored ${rel} from backup`);
+      if (verbose) console.log(`restored ${rel} from ${copy}`);
       continue;
     }
     if (reverse(rel, file, PATCHES.filter((patch) => patch.file === rel))) {

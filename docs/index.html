@@ -342,7 +342,7 @@
     <dt>Maintainer</dt><dd>Engram Labs — packages@engramlabs.si</dd>
     <dt>License</dt><dd>MIT, free to self-host</dd>
     <dt>Version</dt><dd>0.6.0 <b>Relay</b> &mdash; latest major release &middot; Windows stable, Linux server packages alpha</dd>
-    <dt>Latest update</dt><dd>F6 focus fix &mdash; patch update on the 0.6.0 line, December 18, 2026</dd>
+    <dt>Latest update</dt><dd>Grok Build 3.35 compatibility patch &mdash; December 19, 2026</dd>
     <dt>Works with</dt><dd>Grok Build 3.x, the editor formerly named Cursor</dd>
     <dt>Not affiliated with</dt><dd>xAI, Grok Build, Cursor or Anysphere</dd>
   </dl>
@@ -362,6 +362,17 @@
   <div class="sec-head"><div class="eyebrow">Changelog</div><h2>Updates &amp; fixes</h2></div>
   <p class="section-note">Updates are grouped by type: <b>major releases</b> are named milestones, <b>feature updates</b> add capabilities, and <b>patch updates</b> carry smaller fixes and compatibility repairs. Local Grok Build patches are backed up before writing and can be restored with one command.</p>
   <div class="updates">
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-type patch">Patch update</span>
+        <span class="update-version">Post-0.6.0 patch</span>
+        <span class="update-date">December 19, 2026</span>
+      </div>
+      <div>
+        <h3>Grok Build 3.35 compatibility restored</h3>
+        <p>Grok Build 3.35.4 and 3.35.11 changed their bundled code, so the Molten engine, daemon and workbench compatibility patches stopped matching and AnyCursor could be left disabled. The patcher now matches both older and 3.35 builds, writes patch sets atomically, keeps per-version backups, and reapplies the F6 fix. Restart Grok Build to load it.</p>
+      </div>
+    </article>
     <article class="update">
       <div class="update-meta">
         <span class="update-type patch">Patch update</span>
