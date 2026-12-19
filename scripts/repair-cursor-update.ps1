@@ -145,7 +145,10 @@ function Test-StagedUpdate([string]$installedExeVersion) {
   if (Test-Path $exe) {
     $installedSignature = Get-AuthenticodeSignature $exe
     if ($installedSignature.Status -eq "Valid" -and $signature.SignerCertificate -and $installedSignature.SignerCertificate) {
-      if ($signature.SignerCertificate.Thumbprint -ne $installedSignature.SignerCertificate.Thumbprint) {
+      # The signing certificate rotates every few days; compare publisher and issuer instead of the thumbprint.
+      $samePublisher = $signature.SignerCertificate.Subject -eq $installedSignature.SignerCertificate.Subject -and
+        $signature.SignerCertificate.Issuer -eq $installedSignature.SignerCertificate.Issuer
+      if (-not $samePublisher) {
         throw "The staged Cursor.exe was signed by a different publisher. Refusing to promote it."
       }
     }
