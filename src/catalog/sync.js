@@ -40,8 +40,14 @@ class CatalogStore {
     this.logger = options.logger || (() => {});
     this.modelsDev = readJson(this.modelsDevFile, { syncedAt: '', attemptedAt: '', error: '', data: null });
     const providers = readJson(this.providersFile, { providers: {}, lastRun: null });
-    this.providers = providers && providers.providers && typeof providers.providers === 'object' ? providers.providers : {};
-    this.lastRun = providers && providers.lastRun ? providers.lastRun : null;
+    if (providers && providers.version === 2 && providers.providers && typeof providers.providers === 'object') {
+      this.providers = providers.providers;
+      this.lastRun = providers.lastRun ? providers.lastRun : null;
+    } else {
+      // Older caches lack newer metadata such as the free flag; resync instead.
+      this.providers = {};
+      this.lastRun = null;
+    }
     this.pendingModelsDev = null;
     this.pendingProviders = new Map();
   }
@@ -63,7 +69,7 @@ class CatalogStore {
   saveProviders() {
     try {
       writeJson(this.providersFile, {
-        version: 1,
+        version: 2,
         providers: this.providers,
         lastRun: this.lastRun,
       });

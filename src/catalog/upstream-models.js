@@ -122,12 +122,15 @@ function extractPricing(raw) {
   const cost = raw.cost && typeof raw.cost === 'object' ? raw.cost : {};
   const pricing = raw.pricing && typeof raw.pricing === 'object' ? raw.pricing : {};
   const text = cost.text && typeof cost.text === 'object' ? cost.text : {};
+  const numericCost = typeof raw.cost === 'number' ? raw.cost : (typeof raw.price === 'number' ? raw.price : 0);
   const input = positiveNumber(text.input && text.input.price)
     || positiveNumber(cost.input && typeof cost.input === 'object' ? cost.input.price : cost.input)
-    || positiveNumber(pricing.input);
+    || positiveNumber(pricing.input)
+    || positiveNumber(numericCost);
   const output = positiveNumber(text.output && text.output.price)
     || positiveNumber(cost.output && typeof cost.output === 'object' ? cost.output.price : cost.output)
-    || positiveNumber(pricing.output);
+    || positiveNumber(pricing.output)
+    || (typeof raw.cost === 'number' ? positiveNumber(raw.cost) : 0);
   const cacheRead = positiveNumber(text.input && text.input.cache && text.input.cache.read)
     || positiveNumber(cost.cache_read) || positiveNumber(cost.cacheRead) || positiveNumber(pricing.cacheRead);
   const cacheWrite = positiveNumber(cost.cache_write) || positiveNumber(cost.cacheWrite) || positiveNumber(pricing.cacheWrite);
@@ -156,6 +159,18 @@ function normalizeUpstreamModel(raw, api) {
   const canonicalId = firstString(raw.canonical_id, raw.canonicalId, raw.canonical);
   const family = firstString(raw.family, raw.model_family);
   const tiers = extractTiers(raw);
+  const pricing = extractPricing(raw);
+  const pricingKnown = raw.cost != null
+    || raw.pricing != null
+    || raw.price != null
+    || raw.input_price != null
+    || raw.output_price != null;
+  const pricingZero = pricingKnown
+    && [pricing.input, pricing.output, pricing.cacheRead, pricing.cacheWrite].every((value) => value <= 0);
+  const explicitFree = raw.free === true || raw.is_free === true || raw.isFree === true
+    || (raw.pricing && typeof raw.pricing === 'object' && raw.pricing.free === true)
+    || raw.cost === 0 || raw.price === 0;
+  const freeName = /(?:^|[^a-z0-9])free(?:$|[^a-z0-9])/i.test(`${id} ${name} ${canonicalId}`);
   return {
     id,
     name,
@@ -167,7 +182,9 @@ function normalizeUpstreamModel(raw, api) {
     maxOutput,
     effortTiers: tiers,
     capabilities: extractCapabilities(raw, tiers),
-    pricing: extractPricing(raw),
+    pricing,
+    pricingKnown,
+    free: explicitFree || freeName || pricingZero,
   };
 }
 
@@ -190,6 +207,7 @@ function mergeModelMeta(upstream, devMeta) {
   const pricing = upstream.pricing && Object.values(upstream.pricing).some((value) => positiveNumber(value) > 0)
     ? upstream.pricing
     : (dev.pricing || upstream.pricing || { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
+  const free = upstream.free === true || (upstream.pricingKnown !== true && dev.free === true);
   const upstreamName = upstream.name && upstream.name !== upstream.id ? upstream.name : '';
   const name = upstreamName || dev.name || upstream.name || upstream.id;
   const source = [];
@@ -208,6 +226,8 @@ function mergeModelMeta(upstream, devMeta) {
     effortDefault: effortDefault(tiers),
     capabilities,
     pricing,
+    pricingKnown: upstream.pricingKnown === true || dev.pricingKnown === true,
+    free,
     source: source.join('+') || 'upstream',
   };
 }

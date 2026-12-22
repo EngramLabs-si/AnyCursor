@@ -93,6 +93,16 @@ function describe(entry) {
   const tiers = effortTiers(entry);
   const options = Array.isArray(entry.reasoning_options) ? entry.reasoning_options : (entry.reasoning_options ? [entry.reasoning_options] : []);
   const reasoningMode = tiers.length ? 'effort' : (options.some((o) => o && o.type === 'toggle') ? 'toggle' : (entry.reasoning ? 'flag' : 'none'));
+  const pricingKnown = entry.cost != null && typeof entry.cost === 'object';
+  const pricing = {
+    input: Number(cost.input) || 0,
+    output: Number(cost.output) || 0,
+    cacheRead: Number(cost.cache_read) || 0,
+    cacheWrite: Number(cost.cache_write) || 0,
+  };
+  const pricingZero = pricingKnown
+    && [pricing.input, pricing.output, pricing.cacheRead, pricing.cacheWrite].every((value) => value <= 0);
+  const freeName = /(?:^|[^a-z0-9])free(?:$|[^a-z0-9])/i.test(`${entry.id || ''} ${entry.name || ''}`);
   return {
     id: entry.id || '',
     name: entry.name || entry.id || '',
@@ -101,12 +111,9 @@ function describe(entry) {
     lastUpdated: entry.last_updated || entry.release_date || '',
     contextWindow: Number(limit.context) || 0,
     maxOutput: Number(limit.output) || 0,
-    pricing: {
-      input: Number(cost.input) || 0,
-      output: Number(cost.output) || 0,
-      cacheRead: Number(cost.cache_read) || 0,
-      cacheWrite: Number(cost.cache_write) || 0,
-    },
+    pricing,
+    pricingKnown,
+    free: freeName || pricingZero,
     capabilities: {
       tools: entry.tool_call === true,
       vision: entry.attachment === true || inputs.includes('image'),

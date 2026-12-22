@@ -389,10 +389,17 @@
   .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); font-weight: 500; }
   .status .dot { width: 8px; height: 8px; }
   .tag {
-    display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px;
-    background: var(--field); border: 1px solid var(--line-2);
-    font-family: var(--mono); font-size: 10.5px; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 9px; border-radius: 999px;
+    background: #f7f7f5; border: 1px solid #e2e2de;
+    font-family: var(--display); font-size: 10.5px; font-weight: 600; letter-spacing: .015em;
+    color: var(--ink-2); white-space: nowrap;
   }
+  .tag.free { background: #eaf7ef; border-color: #bfe3cc; color: #176a3b; }
+  .tag.free::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #1f7a45; }
+  .tag.reasoning { background: #fff3ec; border-color: #ffd8c4; color: #a53300; }
+  .tag.vision { background: #eef3ff; border-color: #cbd9ff; color: #274aa3; }
+  .tag.tools { background: #f4f4f2; border-color: #dfdfdb; color: #444442; }
+  .tag.source { background: transparent; border-style: dashed; color: var(--muted); font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0; padding: 0 8px; }
   .right { text-align: right; }
   .nowrap { white-space: nowrap; }
   .chev-cell { width: 34px; text-align: right; opacity: 0; transition: opacity .12s; }
@@ -655,17 +662,21 @@
 
   /* ---------------- toast ---------------- */
   .toast {
-    position: fixed; right: 24px; bottom: 86px; z-index: 90; max-width: 380px;
-    padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line-2);
-    background: #fff; font-size: 13px; color: var(--ink);
-    box-shadow: 0 18px 44px -18px rgba(16, 17, 20, .28);
-    opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity .15s, transform .15s;
+    position: fixed; right: 24px; bottom: 86px; z-index: 90; max-width: 400px;
+    padding: 12px 16px 12px 14px; border-radius: 14px;
+    border: 1px solid var(--line-2); border-left: 4px solid var(--orange);
+    background: #fff; color: var(--ink); font-family: var(--sans);
+    box-shadow: 0 18px 44px -18px rgba(16, 17, 20, .28), 4px 4px 0 rgba(30, 30, 30, .06);
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .18s, transform .18s;
   }
   .toast.show { opacity: 1; transform: none; pointer-events: auto; }
-  .toast.good { border-color: #d6e8dd; }
-  .toast.bad { border-color: #f0d6d3; }
-  .toast .t { font-weight: 500; margin-bottom: 2px; }
-  .toast .b { color: var(--ink-2); word-break: break-word; }
+  .toast.good { border-left-color: var(--green); }
+  .toast.bad { border-left-color: var(--red); }
+  .toast .t {
+    font-family: var(--display); font-size: 13.5px; font-weight: 700;
+    letter-spacing: -.015em; line-height: 1.25; margin-bottom: 3px; color: var(--ink);
+  }
+  .toast .b { font-size: 12.5px; line-height: 1.45; color: var(--ink-2); word-break: break-word; }
 
   .warnings { margin: 8px 0 4px; padding-left: 18px; color: var(--amber); font-size: 12.5px; }
   .warnings li + li { margin-top: 3px; }
@@ -1692,14 +1703,19 @@
     if (entry.effortTiers && entry.effortTiers.length) parts.push(entry.effortTiers.map((t) => t.label || t.id).join(' / '));
     return parts.join(' · ');
   }
+  function catalogSourceLabel(source) {
+    const parts = String(source || '').split('+').filter(Boolean);
+    return parts.map((part) => part === 'models.dev' ? 'models.dev' : part.charAt(0).toUpperCase() + part.slice(1)).join(' + ');
+  }
   function catalogTags(entry) {
     const tags = [];
     const caps = entry.capabilities || {};
-    if (caps.reasoning || (entry.effortTiers && entry.effortTiers.length)) tags.push('reasoning');
-    if (caps.vision) tags.push('vision');
-    if (caps.tools) tags.push('tools');
-    if (entry.source) tags.push(entry.source);
-    return tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join(' ');
+    if (entry.free === true) tags.push({ cls: 'free', label: 'Free' });
+    if (caps.reasoning || (entry.effortTiers && entry.effortTiers.length)) tags.push({ cls: 'reasoning', label: 'Reasoning' });
+    if (caps.vision) tags.push({ cls: 'vision', label: 'Vision' });
+    if (caps.tools) tags.push({ cls: 'tools', label: 'Tools' });
+    if (entry.source) tags.push({ cls: 'source', label: catalogSourceLabel(entry.source) });
+    return tags.map((tag) => `<span class="tag ${tag.cls}">${esc(tag.label)}</span>`).join(' ');
   }
   function renderProviderCatalog(name) {
     const entry = providerCatalogEntry(name);
@@ -1772,7 +1788,8 @@
       }
       await reloadAfterSync();
       const changes = (data.reconcile && data.reconcile.changes) || [];
-      toast(`Synced ${info && info.modelCount != null ? info.modelCount : 0} model(s)${changes.length ? ` · ${changes.length} config update(s)` : ''}.`, 'good', 'Catalog updated');
+      const count = info && info.modelCount != null ? info.modelCount : 0;
+      toast(`Synced ${count} model${count === 1 ? '' : 's'}${changes.length ? ` · ${changes.length} config update${changes.length === 1 ? '' : 's'}` : ''}.`, 'good', 'Catalog updated');
     } catch (error) {
       toast(esc(String((error && error.message) || error)), 'bad', 'Sync failed');
     }
