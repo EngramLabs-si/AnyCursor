@@ -1568,7 +1568,8 @@ function handleLocal(req, res) {
     return true;
   }
   if (serveDashboardAsset(pathname, res, headOnly)) return true;
-  if (pathname === '/' || pathname === '/index.html') {
+  const spaRoute = /^\/(?:(?:providers|models)(?:\/[^/]+)?|gateway|access|raw)\/?$/.test(pathname);
+  if (pathname === '/' || pathname === '/index.html' || spaRoute) {
     if (!guard('read', 'dashboard')) return true;
     let body;
     try {
