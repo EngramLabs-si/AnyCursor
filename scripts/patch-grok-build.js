@@ -352,7 +352,60 @@ const PATCHES = [
     pattern: /hasFocus\(([A-Za-z_$][\w$]*)\)\{const ([A-Za-z_$][\w$]*)=this\.getContainer\(([A-Za-z_$][\w$]*)\(\),\1\);if\(!\2\)return!1;const ([A-Za-z_$][\w$]*)=([A-Za-z_$][\w$]*)\(\);return \4\?([A-Za-z_$][\w$]*)\(\4,\2\):!1\}/,
     to: 'hasFocus($1){let $2;try{$2=this.getContainer($3(),$1)}catch{return!1}if(!$2)return!1;const $4=$5();return $4?$6($4,$2):!1}',
   },
+  {
+    // The newer React model picker only loads the agent-host catalog when
+    // private inference is marked enabled; AnyCursor supplies that catalog
+    // through CURSOR_PRIVATE_INFERENCE_CONFIG, so enable it here.
+    id: 'desktop-workbench-private-inference-enabled',
+    file: DESKTOP_WORKBENCH,
+    marker: /readStored\(\)\{return!0\}/,
+    pattern: /readStored\(\)\{return [A-Za-z_$][\w$]*\.localMode\?!0:[^}]+\}/,
+    to: 'readStored(){return!0}',
+  },
+  {
+    // Keep Grok Build's native models alongside the private-inference models.
+    id: 'desktop-workbench-private-inference-merge',
+    file: DESKTOP_WORKBENCH,
+    marker: /if\([A-Za-z_$][\w$]*\.kind==="ready"\)\{const p=[A-Za-z_$][\w$]*\.models\.map\(/,
+    apply: mergePrivateInferenceCatalog,
+  },
+  {
+    id: 'glass-workbench-private-inference-enabled',
+    file: GLASS_WORKBENCH,
+    marker: /readStored\(\)\{return!0\}/,
+    pattern: /readStored\(\)\{return [A-Za-z_$][\w$]*\.localMode\?!0:[^}]+\}/,
+    to: 'readStored(){return!0}',
+  },
+  {
+    id: 'glass-workbench-private-inference-merge',
+    file: GLASS_WORKBENCH,
+    marker: /if\([A-Za-z_$][\w$]*\.kind==="ready"\)\{const p=[A-Za-z_$][\w$]*\.models\.map\(/,
+    apply: mergePrivateInferenceCatalog,
+  },
 ];
+
+function mergePrivateInferenceCatalog(text) {
+  const start = text.indexOf('computeAvailableDefaultModels(){');
+  const endMarker = 'getAvailableDefaultModels(){';
+  const end = start < 0 ? -1 : text.indexOf(endMarker, start);
+  if (start < 0 || end < 0) return null;
+  const body = text.slice(start + 'computeAvailableDefaultModels(){'.length, end - 1);
+  const priv = /const ([A-Za-z_$][\w$]*)=this\.getPrivateInferenceCatalog\(\);/.exec(body);
+  const map = /\.kind==="ready"\?[A-Za-z_$][\w$]*\.models\.map\(([A-Za-z_$][\w$]*)\)/.exec(body);
+  const helper = /const ([A-Za-z_$][\w$]*)=this\.getLlmGatewayHelperCatalog\(\);/.exec(body);
+  const v = /let ([A-Za-z_$][\w$]*);/.exec(body);
+  const base = /\[\.\.\.([A-Za-z_$][\w$]*)\]/.exec(body);
+  const pred = /\.some\(([A-Za-z_$][\w$]*)=>[^)]*\.name==="default"\)/.exec(body);
+  if (!priv || !map || !helper || !v || !base || !pred) return null;
+  const early = `const ${priv[1]}=this.getPrivateInferenceCatalog();if(${priv[1]}.kind!=="off")return ${priv[1]}.kind==="ready"?${priv[1]}.models.map(${map[1]}):[];`;
+  if (!body.includes(early)) return null;
+  let rest = body.replace(early, `const ${priv[1]}=this.getPrivateInferenceCatalog();`);
+  const ret = rest.indexOf('return ');
+  if (ret < 0) return null;
+  rest = rest.slice(0, ret) + `${v[1]}=(${rest.slice(ret + 'return '.length)});`;
+  const replacement = `computeAvailableDefaultModels(){${rest}if(${priv[1]}.kind==="ready"){const p=${priv[1]}.models.map(${map[1]}),h=new Set(p.map(x=>x.name));${v[1]}=[...${v[1]}.filter(x=>!h.has(x.name)),...p]}return ${v[1]};}`;
+  return text.slice(0, start) + replacement + text.slice(end);
+}
 
 function readConfig() {
   try {
@@ -485,6 +538,7 @@ function stateOf(entry) {
 }
 
 function applyText(text, entry) {
+  if (entry.apply) return entry.apply(text);
   if (entry.append) {
     // Replace our own appended block so a newer catalog upgrades in place;
     // an unrecognised catalog from an older AnyCursor needs --restore.

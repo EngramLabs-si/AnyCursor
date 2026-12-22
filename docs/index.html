@@ -342,7 +342,7 @@
     <dt>Maintainer</dt><dd>Engram Labs — packages@engramlabs.si</dd>
     <dt>License</dt><dd>MIT, free to self-host</dd>
     <dt>Version</dt><dd>0.6.0 <b>Relay</b> &mdash; latest major release &middot; Windows stable, Linux server packages alpha</dd>
-    <dt>Latest update</dt><dd>Grok Build 3.35 compatibility patch &mdash; December 19, 2026</dd>
+    <dt>Latest update</dt><dd>Grok Build model picker context fix &mdash; December 22, 2026</dd>
     <dt>Works with</dt><dd>Grok Build 3.x, the editor formerly named Cursor</dd>
     <dt>Not affiliated with</dt><dd>xAI, Grok Build, Cursor or Anysphere</dd>
   </dl>
@@ -362,6 +362,17 @@
   <div class="sec-head"><div class="eyebrow">Changelog</div><h2>Updates &amp; fixes</h2></div>
   <p class="section-note">Updates are grouped by type: <b>major releases</b> are named milestones, <b>feature updates</b> add capabilities, and <b>patch updates</b> carry smaller fixes and compatibility repairs. Local Grok Build patches are backed up before writing and can be restored with one command.</p>
   <div class="updates">
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-type patch">Patch update</span>
+        <span class="update-version">Post-0.6.0 patch</span>
+        <span class="update-date">December 22, 2026</span>
+      </div>
+      <div>
+        <h3>AnyCursor models show Context Size in the new model picker</h3>
+        <p>Grok Build 3.35.11&rsquo;s picker only loaded the agent-host catalog when private inference was marked enabled, and then replaced native models instead of adding AnyCursor models alongside them. The workbench compatibility patch now enables the AnyCursor catalog and merges it with the native model list, so AnyCursor models keep both Context Size and Reasoning settings. Restart Grok Build to load the change.</p>
+      </div>
+    </article>
     <article class="update">
       <div class="update-meta">
         <span class="update-type patch">Patch update</span>
