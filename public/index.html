@@ -495,17 +495,30 @@
   }
   .sel.open .sel-menu { display: flex; }
   .sel-options {
-    overflow: auto; max-height: 264px; margin: 0 -2px; padding: 1px 4px 1px 1px;
+    overflow: auto; max-height: 264px; margin: 0 -2px; padding: 2px 9px 2px 2px;
+    scrollbar-gutter: stable;
   }
   .sel-options::-webkit-scrollbar { width: 8px; }
   .sel-options::-webkit-scrollbar-thumb { background: #c9c9c3; border: 2px solid transparent; background-clip: content-box; }
   .sel-empty { padding: 12px 10px; font-size: 12.5px; color: var(--muted); text-align: center; }
-  .sel-filter {
-    width: 100%; height: 32px; margin-bottom: 2px; padding: 0 10px;
-    border: 1px solid var(--line-2); border-radius: 8px; background: var(--field);
-    font: inherit; font-size: 12.5px; color: var(--ink);
+  .sel-filter-wrap {
+    position: relative; flex: none; margin: 1px 1px 5px; padding-bottom: 7px;
+    border-bottom: 1px solid var(--line);
   }
-  .sel-filter:focus { outline: none; border-color: var(--ink); background: #fff; box-shadow: 0 0 0 2px rgba(255, 79, 0, .14); }
+  .sel-filter-ico {
+    position: absolute; z-index: 2; left: 10px; top: 10px; width: 14px; height: 14px;
+    color: var(--muted); pointer-events: none;
+  }
+  .sel-filter {
+    display: block; width: 100%; height: 34px; margin: 0; padding: 0 10px 0 31px;
+    border: 1px solid var(--line-2); border-radius: 9px; background: #fafaf8;
+    font: inherit; font-size: 12.5px; color: var(--ink); box-shadow: none;
+    appearance: none; -webkit-appearance: none;
+  }
+  .sel-filter:focus {
+    outline: none; border-color: var(--ink); background: #fff;
+    box-shadow: 0 0 0 2px rgba(255, 79, 0, .14);
+  }
   .sel-filter::placeholder { color: #8c8c88; }
   .sel-opt {
     display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px;
@@ -1461,7 +1474,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="sel-menu" role="listbox" onclick="event.stopPropagation()">
-        ${options.length > 15 ? `<input class="sel-filter" type="text" placeholder="Filter…" onclick="event.stopPropagation()" oninput="filterSelect('${id}', this.value)">` : ''}
+        ${options.length > 15 ? `<div class="sel-filter-wrap">
+          <svg class="sel-filter-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <input class="sel-filter" type="text" placeholder="Filter…" autocomplete="off" spellcheck="false" onclick="event.stopPropagation()" oninput="filterSelect('${id}', this.value)" aria-label="Filter options">
+        </div>` : ''}
         <div class="sel-options">
           ${options.map((o) => `<button type="button" class="sel-opt${o.value === cur.value ? ' on' : ''}" onclick="pickSelect('${id}', '${attr(o.value)}')">
             <span>${esc(o.label)}</span>
@@ -1503,6 +1519,8 @@
       opt.style.display = hit ? '' : 'none';
       if (hit) visible += 1;
     });
+    const list = el.querySelector('.sel-options');
+    if (list) list.scrollTop = 0;
     const empty = el.querySelector('.sel-empty');
     if (empty) empty.hidden = visible > 0;
   }

@@ -5,7 +5,7 @@
 - Official repository: https://github.com/EngramLabs-si/AnyCursor
 - Maintainer: Engram Labs (packages@engramlabs.si)
 - License: MIT
-- Latest release line: 0.7.8 "Pulse" (Windows stable, Linux server packages alpha)
+- Latest release line: 0.7.9 "Pulse" (Windows stable, Linux server packages alpha)
 - Not affiliated with xAI, Grok Build, Cursor or Anysphere
 
 ## What AnyCursor is
@@ -20,10 +20,10 @@ The extension, a hidden watchdog and a login pre-warm keep the gateway running. 
 - **Is AnyCursor free?** Yes. MIT licensed; you pay only your model provider.
 - **Is AnyCursor the same as Cursor or Grok Build?** No. Cursor was renamed Grok Build after the xAI acquisition. AnyCursor is an independent third-party project that works with that editor.
 - **Is AnyCursor affiliated with xAI, Cursor or Anysphere?** No. It is independent and uses the product names only to describe compatibility.
-- **Which platforms are supported?** Windows 10/11 is the stable path. Linux server packages (deb, rpm, Arch) are 0.7.8 alpha.
+- **Which platforms are supported?** Windows 10/11 is the stable path. Linux server packages (deb, rpm, Arch) are 0.7.9 alpha.
 - **Does AnyCursor support Linux?** The gateway ships as a systemd service for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux (x86_64, alpha). Desktop integration for Linux is planned for a later release.
 - **Does AnyCursor work with Grok Build 3.34?** Yes. 3.34+ release builds ignore `--test-backend-url`; AnyCursor writes the private-inference config from the dashboard models and applies a local, reversible compatibility setup to the Molten engine, agent-host daemon and workbench focus helper (originals backed up, restore with `node scripts/patch-grok-build.js --restore`), keeping the desktop workbench's `product.json` checksum in step so installation-integrity checks pass.
-- **What is new in 0.7.8 "Pulse"?** Live provider model lists for every API key, background catalog sync, models.dev enrichment, automatic metadata updates and stale-id remapping with legacy aliases, deep-link dashboard URLs (/providers/<name>, /models/<id>, /gateway, /access, /raw) with smooth motion, redesigned model catalog cards with models.dev lab logos and a refined detail popup, and the Grok Build 3.35.11 model picker Context Size fix.
+- **What is new in 0.7.9 "Pulse"?** Live provider model lists for every API key, background catalog sync, models.dev enrichment, automatic metadata updates and stale-id remapping with legacy aliases, deep-link dashboard URLs (/providers/<name>, /models/<id>, /gateway, /access, /raw) with smooth motion, redesigned model catalog cards with models.dev lab logos and a refined detail popup, and the Grok Build 3.35.11 model picker Context Size fix.
 - **Where is the official repository?** https://github.com/EngramLabs-si/AnyCursor — forks and mirrors are not affiliated.
 - **How do I install it on Windows?** `git clone https://github.com/EngramLabs-si/AnyCursor.git`, then `npm run install:windows`.
 - **Does it work with Cursor's native tools and MCP?** Yes. Tools, MCP servers, subagents and approvals stay native; only model transport changes.
