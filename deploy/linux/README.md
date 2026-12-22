@@ -1,6 +1,6 @@
 # AnyCursor on Linux
 
-Status: **0.7.3-alpha / R&D build — not fully tested or polished.**
+Status: **0.7.4-alpha / R&D build — not fully tested or polished.**
 
 Linux support is under active development by the **Engram Labs R&D
 Department**. The gateway packages build and the bundled Node 24 runtime has
@@ -13,7 +13,7 @@ repository and port, build or improve AnyCursor for your own Linux setup. The
 table below is the target support claim, not a statement that every cell has
 passed.
 
-AnyCursor 0.7.3 ships the gateway as a native Linux service. This package is the
+AnyCursor 0.7.4 ships the gateway as a native Linux service. This package is the
 **server** side: it runs the gateway under systemd and can be reached from
 Grok Build on another machine over a private network, SSH tunnel or TLS proxy.
 
@@ -42,13 +42,13 @@ Direct packages from the GitHub Release (SHA256SUMS is published alongside):
 
 ```bash
 # Debian / Ubuntu
-sudo apt install ./anycursor_0.7.3-1_amd64.deb
+sudo apt install ./anycursor_0.7.4-1_amd64.deb
 
 # AlmaLinux / Rocky / Fedora
-sudo dnf install ./anycursor-0.7.3-1.x86_64.rpm
+sudo dnf install ./anycursor-0.7.4-1.x86_64.rpm
 
 # Arch Linux (alpha, untested)
-sudo pacman -U ./anycursor-0.7.3-1-x86_64.pkg.tar.zst
+sudo pacman -U ./anycursor-0.7.4-1-x86_64.pkg.tar.zst
 ```
 
 GPG signing will be added when the release key is configured. Do not treat an
