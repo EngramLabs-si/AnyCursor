@@ -238,7 +238,7 @@
       "codeRepository": "https://github.com/EngramLabs-si/AnyCursor",
       "downloadUrl": "https://github.com/EngramLabs-si/AnyCursor/releases",
       "license": "https://github.com/EngramLabs-si/AnyCursor/blob/main/LICENSE",
-      "softwareVersion": "0.7.10",
+      "softwareVersion": "0.7.11",
       "programmingLanguage": "JavaScript",
       "author": { "@id": "https://anycursor.engramlabs.si/#organization" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -285,7 +285,7 @@
         {
           "@type": "Question",
           "name": "Does AnyCursor support Linux?",
-          "acceptedAnswer": { "@type": "Answer", "text": "AnyCursor 0.7.10 Pulse syncs the models available to each provider API key, refreshes models.dev in the background, and updates configured models with current names, model ids, context windows, reasoning effort levels and capabilities. Linux server packages remain an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64." }
+          "acceptedAnswer": { "@type": "Answer", "text": "AnyCursor 0.7.11 Pulse syncs the models available to each provider API key, refreshes models.dev in the background, and updates configured models with current names, model ids, context windows, reasoning effort levels and capabilities. Linux server packages remain an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64." }
         },
         {
           "@type": "Question",
@@ -341,15 +341,15 @@
     <dt>Project</dt><dd>AnyCursor — official repository at github.com/EngramLabs-si/AnyCursor</dd>
     <dt>Maintainer</dt><dd>Engram Labs — packages@engramlabs.si</dd>
     <dt>License</dt><dd>MIT, free to self-host</dd>
-    <dt>Version</dt><dd>0.7.10 <b>Pulse</b> &mdash; latest major release &middot; Windows stable, Linux server packages alpha</dd>
-    <dt>Latest update</dt><dd>0.7.10 patch &mdash; Dropdown filter padding specificity fix &mdash; December 22, 2026</dd>
+    <dt>Version</dt><dd>0.7.11 <b>Pulse</b> &mdash; latest major release &middot; Windows stable, Linux server packages alpha</dd>
+    <dt>Latest update</dt><dd>0.7.11 patch &mdash; Remove dropdown filter orange focus aura &mdash; December 22, 2026</dd>
     <dt>Works with</dt><dd>Grok Build 3.x, the editor formerly named Cursor</dd>
     <dt>Not affiliated with</dt><dd>xAI, Grok Build, Cursor or Anysphere</dd>
   </dl>
 </section>
 
 <section id="pulse">
-  <div class="sec-head"><div class="eyebrow">Release 0.7.10 &middot; Pulse</div><h2>What&rsquo;s new</h2></div>
+  <div class="sec-head"><div class="eyebrow">Release 0.7.11 &middot; Pulse</div><h2>What&rsquo;s new</h2></div>
   <p class="section-note">Pulse is the 0.7.x release line of AnyCursor: it keeps your model catalog alive by syncing each provider API key&rsquo;s live model list and models.dev on a schedule, so configured models stay current.</p>
   <div class="cards">
     <div class="card"><div class="icon orange">1</div><h3>Every model your key can use</h3><p>Add a provider and API key, and AnyCursor asks the upstream API which models are available — including paid or plan-specific models such as OpenCode Go — and lists them in the provider page with one-click Add.</p></div>
@@ -362,6 +362,17 @@
   <div class="sec-head"><div class="eyebrow">Changelog</div><h2>Updates &amp; fixes</h2></div>
   <p class="section-note">Updates are grouped by type: <b>major releases</b> are named milestones, <b>feature updates</b> add capabilities, and <b>patch updates</b> carry smaller fixes and compatibility repairs. Local Grok Build patches are backed up before writing and can be restored with one command.</p>
   <div class="updates">
+    <article class="update">
+      <div class="update-meta">
+        <span class="update-type patch">Patch update</span>
+        <span class="update-version">v0.7.11</span>
+        <span class="update-date">December 22, 2026</span>
+      </div>
+      <div>
+        <h3>Dropdown filter focus has no orange aura</h3>
+        <p>Removed the orange focus ring/glow from the long-list dropdown filter. The field now only switches to a clean ink border on focus.</p>
+      </div>
+    </article>
     <article class="update">
       <div class="update-meta">
         <span class="update-type patch">Patch update</span>
@@ -663,7 +674,7 @@
 <span class="prompt">$</span> cd AnyCursor
 <span class="prompt">$</span> npm run install:windows</code></pre>
       <div class="code-foot">
-        <span class="code-note">Linux: deb · rpm · Arch (0.7.10 alpha)</span>
+        <span class="code-note">Linux: deb · rpm · Arch (0.7.11 alpha)</span>
         <button class="copy" type="button" data-target="install-commands">Copy</button>
       </div>
     </div>
@@ -692,7 +703,7 @@
   <p>Clone the repository and run <code>npm run install:windows</code>. The installer seeds the configuration, builds and installs the extension, registers the gateway watchdog and configures the editor for the local gateway (shortcut flag on older builds, private-inference config on 3.34+).</p></details>
 
   <details><summary>Does AnyCursor support Linux?</summary>
-  <p>AnyCursor 0.7.10 Pulse ships Linux server packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64. The package runs the gateway under systemd and bundles Node.js; Linux desktop integration is planned for a later release.</p></details>
+  <p>AnyCursor 0.7.11 Pulse ships Linux server packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on x86_64. The package runs the gateway under systemd and bundles Node.js; Linux desktop integration is planned for a later release.</p></details>
 
   <details><summary>Does AnyCursor work with native tools, MCP servers and subagents?</summary>
   <p>Yes. Only model transport changes. The editor's native Agent, tool calls, MCP servers, subagents, approvals and history stay exactly as they are.</p></details>
