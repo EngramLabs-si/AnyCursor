@@ -25,6 +25,10 @@
   "privacy": {
     "blockTelemetry": true
   },
+  "catalog": {
+    "autoSync": true,
+    "syncIntervalHours": 6
+  },
   "providers": {
     "opencode": {
       "type": "openai-compatible",

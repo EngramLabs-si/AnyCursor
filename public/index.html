@@ -578,6 +578,17 @@
   .discover-row .id { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .discover-row .meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
+  .catalog-list { max-height: 440px; overflow: auto; margin-top: 8px; border-top: 1px solid var(--line); }
+  .catalog-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f1f1ee; }
+  .catalog-row:last-child { border-bottom: 0; }
+  .catalog-row .c-main { flex: 1; min-width: 0; }
+  .catalog-row .c-name { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .catalog-row .c-id { margin-top: 1px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .catalog-row .c-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .catalog-row .c-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .catalog-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--ink-2); }
+  .catalog-status .spacer { flex: 1; }
+
   .empty { padding: 46px 20px 50px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
   .empty strong {
     display: block; margin-bottom: 6px; color: var(--ink);
@@ -961,6 +972,7 @@
   let CFG = null;
   let META = null;
   let STATUS = null;
+  let CATALOG = null;
   let dirty = false;
   let query = '';
   let lastSelections = '';
@@ -1662,7 +1674,231 @@
       <div class="meta-item"><div class="k">Models</div><div class="v">${used.length ? used.map((m) => esc(m.displayName || m.id)).join('<br>') : '<span class="muted">None</span>'}</div></div>
     </div>`;
 
-    $('page-body').innerHTML = `<div class="detail"><div>${form}</div>${meta}</div>`;
+    $('page-body').innerHTML = `<div class="detail"><div>${form}${renderProviderCatalog(name)}</div>${meta}</div>`;
+  }
+
+  /* ---------------- catalog sync ---------------- */
+  function providerCatalogEntry(name) {
+    return (CATALOG && CATALOG.providers && CATALOG.providers[name]) || null;
+  }
+  function configuredForProviderModel(providerName, modelId) {
+    const wanted = String(modelId || '').toLowerCase();
+    return (CFG.models || []).find((m) => m.provider === providerName && String(m.model || '').toLowerCase() === wanted) || null;
+  }
+  function catalogModelSummary(entry) {
+    const parts = [];
+    if (entry.contextWindow) parts.push(fmtTokens(entry.contextWindow) + ' context');
+    if (entry.maxOutput) parts.push(fmtTokens(entry.maxOutput) + ' out');
+    if (entry.effortTiers && entry.effortTiers.length) parts.push(entry.effortTiers.map((t) => t.label || t.id).join(' / '));
+    return parts.join(' · ');
+  }
+  function catalogTags(entry) {
+    const tags = [];
+    const caps = entry.capabilities || {};
+    if (caps.reasoning || (entry.effortTiers && entry.effortTiers.length)) tags.push('reasoning');
+    if (caps.vision) tags.push('vision');
+    if (caps.tools) tags.push('tools');
+    if (entry.source) tags.push(entry.source);
+    return tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join(' ');
+  }
+  function renderProviderCatalog(name) {
+    const entry = providerCatalogEntry(name);
+    const models = (entry && Array.isArray(entry.models)) ? entry.models : [];
+    const usedCount = (CFG.models || []).filter((m) => m.provider === name).length;
+    const status = entry && entry.syncedAt
+      ? `Synced ${ago(entry.syncedAt)} · ${models.length} model${models.length === 1 ? '' : 's'} available to this key`
+      : 'Not synced yet — save the API key, then sync or wait for the background refresh.';
+    let body;
+    if (entry && entry.error) {
+      body = `<div class="lookup-note" style="padding:10px 0">Sync failed: ${esc(entry.error)}${models.length ? ' Showing the last successful list.' : ''}</div>`;
+    } else if (!models.length) {
+      body = '<div class="lookup-note" style="padding:10px 0">No models were returned by the upstream API yet.</div>';
+    } else {
+      body = `<div class="catalog-list">${models.map((model) => {
+        const added = configuredForProviderModel(name, model.id);
+        return `<div class="catalog-row">
+          <div class="c-main">
+            <div class="c-name">${esc(model.name || model.id)}</div>
+            <div class="c-id">${esc(model.id)}</div>
+            <div class="c-tags">${catalogTags(model)}</div>
+          </div>
+          <div class="c-meta">${esc(catalogModelSummary(model))}</div>
+          ${added
+            ? '<span class="tag">Added</span>'
+            : `<button class="btn" data-provider="${attr(name)}" data-model="${attr(model.id)}" onclick="addCatalogModel(this.dataset.provider, this.dataset.model)">Add</button>`}
+        </div>`;
+      }).join('')}</div>`;
+    }
+    return `<div class="panel" style="margin-top:14px">
+      <div class="panel-head"><h2>Available models</h2><span class="sub">Live from the provider API, enriched by models.dev</span><span class="spacer"></span>
+        <button class="btn" data-provider="${attr(name)}" onclick="syncProviderModels(this.dataset.provider)">Sync now</button>
+      </div>
+      <div class="panel-body">
+        <div class="lookup-note" style="padding-top:10px">${esc(status)}${usedCount ? ` · ${usedCount} added here` : ''}</div>
+        ${body}
+      </div>
+    </div>`;
+  }
+  async function reloadAfterSync() {
+    const res = await fetch('/api/config', { cache: 'no-store' });
+    if (res.ok) {
+      META = await res.json();
+      CFG = META.config || CFG;
+      markDirty(false);
+    }
+    render();
+    updateStatus();
+  }
+  async function syncProviderModels(name) {
+    if (dirty) {
+      await saveConfig();
+      if (dirty) return;
+    }
+    toast('Syncing models from ' + esc(name) + '…', '', 'Catalog');
+    try {
+      const res = await fetch('/api/catalog/sync', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ provider: name }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (data.catalog) CATALOG = data.catalog;
+      const info = data.providers && data.providers[name];
+      if (info && info.ok === false) {
+        render();
+        toast(esc(info.error || 'Provider sync failed'), 'bad', 'Sync failed');
+        return;
+      }
+      await reloadAfterSync();
+      const changes = (data.reconcile && data.reconcile.changes) || [];
+      toast(`Synced ${info && info.modelCount != null ? info.modelCount : 0} model(s)${changes.length ? ` · ${changes.length} config update(s)` : ''}.`, 'good', 'Catalog updated');
+    } catch (error) {
+      toast(esc(String((error && error.message) || error)), 'bad', 'Sync failed');
+    }
+  }
+  async function syncAllCatalog() {
+    if (dirty) {
+      await saveConfig();
+      if (dirty) return;
+    }
+    toast('Syncing every provider and models.dev…', '', 'Catalog');
+    try {
+      const res = await fetch('/api/catalog/sync', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (data.catalog) CATALOG = data.catalog;
+      await reloadAfterSync();
+      const failed = Object.entries(data.providers || {}).filter(([, info]) => !info.ok);
+      if (failed.length) toast(`Synced with errors: ${failed.map(([n, info]) => esc(n) + ' — ' + esc(info.error || 'failed')).join('; ')}`, 'bad', 'Catalog');
+      else toast('Provider lists and models.dev are up to date.', 'good', 'Catalog updated');
+    } catch (error) {
+      toast(esc(String((error && error.message) || error)), 'bad', 'Sync failed');
+    }
+  }
+  async function addCatalogModel(providerName, modelId) {
+    const entry = providerCatalogEntry(providerName);
+    const model = entry && entry.models ? entry.models.find((m) => m.id === modelId) : null;
+    if (!model) { toast('That model is no longer in the cached catalog. Sync again.', 'bad', 'Catalog'); return; }
+    if (configuredForProviderModel(providerName, modelId)) return;
+    const used = new Set((CFG.models || []).map((m) => String(m.id || '').toLowerCase()));
+    const base = String(model.id || '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '') || 'model';
+    let id = base;
+    let n = 2;
+    while (used.has(id)) id = `${base}-${n++}`;
+    const pretty = model.name || model.id;
+    const item = {
+      id,
+      displayName: pretty,
+      shortName: pretty,
+      providerLabel: providerName,
+      provider: providerName,
+      model: model.id,
+      vendor: model.family || '',
+      contextWindow: model.contextWindow || 128000,
+      maxOutput: model.maxOutput || 8192,
+      fast: false,
+      enabled: true,
+      capabilities: {
+        tools: model.capabilities && model.capabilities.tools !== undefined ? model.capabilities.tools !== false : true,
+        vision: !!(model.capabilities && model.capabilities.vision),
+        reasoning: !!(model.capabilities && model.capabilities.reasoning) || !!(model.effortTiers && model.effortTiers.length),
+        streaming: true,
+        cache: !!(model.capabilities && model.capabilities.cache),
+      },
+    };
+    if (model.effortTiers && model.effortTiers.length) {
+      item.effort = {
+        tiers: model.effortTiers.map((tier) => ({ id: tier.id, label: tier.label || tier.id, value: tier.value === undefined ? tier.id : tier.value })),
+        default: model.effortDefault || 'high',
+        requestField: 'reasoning_effort',
+      };
+    }
+    if (model.pricing && Object.values(model.pricing).some((value) => Number(value) > 0)) {
+      item.pricing = {
+        input: Number(model.pricing.input) || 0,
+        output: Number(model.pricing.output) || 0,
+        cacheRead: Number(model.pricing.cacheRead) || 0,
+        cacheWrite: Number(model.pricing.cacheWrite) || 0,
+      };
+    }
+    CFG.models = CFG.models || [];
+    CFG.models.push(item);
+    markDirty();
+    renderBody();
+    await saveConfig();
+    toast(`${esc(pretty)} added from ${esc(providerName)}.`, 'good', 'Model added');
+  }
+  function catalogIssueSummary() {
+    const entries = (CATALOG && CATALOG.providers) || {};
+    const names = Object.keys(entries);
+    if (!names.length) return [];
+    const issues = [];
+    for (const model of CFG.models || []) {
+      const entry = entries[model.provider];
+      if (!entry || !Array.isArray(entry.models) || !entry.models.length) continue;
+      const wanted = String(model.model || '').toLowerCase();
+      if (!entry.models.some((candidate) => String(candidate.id || '').toLowerCase() === wanted)) {
+        issues.push(`${model.displayName || model.id || wanted} (${model.provider})`);
+      }
+    }
+    return issues;
+  }
+  function catalogPanel() {
+    if (!CATALOG) return '';
+    const entries = Object.entries(CATALOG.providers || {});
+    const dev = CATALOG.modelsDev || {};
+    if (!entries.length && !dev.syncedAt) return '';
+    const issues = catalogIssueSummary();
+    const rows = entries.map(([name, entry]) => {
+      const count = Array.isArray(entry.models) ? entry.models.length : 0;
+      const state = entry.error ? 'Failed: ' + esc(entry.error) : (entry.syncedAt ? `Synced ${ago(entry.syncedAt)}` : 'Not synced');
+      return `<div class="discover-row">
+        <span class="id">${esc(name)}</span>
+        <span class="meta">${count} available · ${state}</span>
+        <button class="btn" onclick="go('providers', { provider: this.dataset.name })" data-name="${attr(name)}">Open</button>
+      </div>`;
+    }).join('');
+    const lastChanges = (CATALOG.lastRun && Array.isArray(CATALOG.lastRun.changes)) ? CATALOG.lastRun.changes : [];
+    const changesHtml = lastChanges.length
+      ? `<div class="lookup-note" style="padding-top:8px">Last sync: ${lastChanges.map((c) => c.kind === 'remapped' ? `${esc(c.id)} → ${esc(c.to)}` : c.kind === 'updated' ? `${esc(c.id)} (${esc((c.fields || []).join(', '))})` : `${esc(c.id)} not found upstream`).join(' · ')}</div>`
+      : '';
+    return `<div class="discover">
+      <h3>Upstream catalog</h3>
+      <p>Several provider APIs list every model your key can use. AnyCursor refreshes those lists and models.dev in the background, and updates configured models above with current names, context windows, effort levels and capabilities.</p>
+      ${issues.length ? `<div class="lookup-note" style="padding-bottom:8px;color:var(--red)">Not found in the upstream catalog: ${esc(issues.join(', '))}</div>` : ''}
+      ${rows || '<div class="lookup-note">No provider list synced yet.</div>'}
+      ${changesHtml}
+      <div class="catalog-status">
+        <span>models.dev ${dev.syncedAt ? 'synced ' + esc(ago(dev.syncedAt)) : 'not synced yet'}${dev.error ? ' · ' + esc(dev.error) : ''}</span>
+        <span class="spacer"></span>
+        <button class="btn" onclick="syncAllCatalog()">Sync all</button>
+      </div>
+    </div>`;
   }
 
   /* ---------------- models ---------------- */
@@ -1915,7 +2151,7 @@
         <td class="chev-cell"><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></td>
       </tr>`;
     }).join('');
-    $('page-body').innerHTML = `${discoveredPanel()}<section class="sheet">
+    $('page-body').innerHTML = `${catalogPanel()}${discoveredPanel()}<section class="sheet">
       <div class="sheet-head"><div class="sheet-title"><h2>Models</h2><span class="count">${models.length}</span></div><span class="muted" style="font-size:12px">Select a row to edit it</span></div>
       <table class="table">
       <thead><tr><th style="width:300px">Model</th><th class="hide-sm" style="width:150px">Provider</th><th class="hide-sm">Capabilities</th><th class="hide-sm num" style="width:96px">Context</th><th style="width:120px">Status</th><th style="width:34px"></th></tr></thead>
@@ -1925,14 +2161,18 @@
   }
 
   let CATALOG_PROVIDERS = null;
+  async function loadCatalog() {
+    try {
+      const res = await fetch('/api/catalog', { cache: 'no-store' });
+      const data = await res.json();
+      if (data && data.ok) CATALOG = data;
+    } catch (_) { /* catalog is optional when offline */ }
+    if (route.view === 'providers' && route.provider) renderBody();
+    else if (route.view === 'models' && route.model === null) renderBody();
+  }
   async function ensureCatalog() {
     if (CATALOG_PROVIDERS) return;
-    CATALOG_PROVIDERS = [];
-    try {
-      const res = await fetch('/api/models-dev/providers');
-      const data = await res.json();
-      CATALOG_PROVIDERS = data.ok ? data.providers : [];
-    } catch (_) { CATALOG_PROVIDERS = []; }
+    CATALOG_PROVIDERS = await fetchCatalogProviders();
     // A stale id from an older discovery run is not worth preserving: the
     // endpoint detection handles it, so drop it instead of showing junk.
     const current = route.provider && CFG.providers ? CFG.providers[route.provider] : null;
@@ -1941,6 +2181,13 @@
       markDirty();
     }
     if (route.view === 'providers' && route.provider) renderBody();
+  }
+  async function fetchCatalogProviders() {
+    try {
+      const res = await fetch('/api/models-dev/providers');
+      const data = await res.json();
+      return data.ok ? data.providers : [];
+    } catch (_) { return []; }
   }
   function catalogOptions(current) {
     const opts = [{ value: '', label: 'Auto-detect from endpoint' }];
@@ -2335,6 +2582,7 @@
       markDirty(false);
       render();
       updateStatus();
+      loadCatalog();
       if (META.path) {
         const parts = String(META.path).split(/[\\/]/);
         $('rail-cfg').textContent = parts[parts.length - 1] || META.path;

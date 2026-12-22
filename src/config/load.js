@@ -23,6 +23,11 @@ const GATEWAY_DEFAULTS = {
   grants: [],
 };
 
+const CATALOG_DEFAULTS = {
+  autoSync: true,
+  syncIntervalHours: 6,
+};
+
 function isPlainObject(value) {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
@@ -364,12 +369,26 @@ function normalizeConfig(raw, options = {}) {
   };
   privacy.blockTelemetry = privacy.blockTelemetry !== false;
 
+  const catalogRaw = isPlainObject(interpolated.catalog) ? interpolated.catalog : {};
+  const catalog = { ...CATALOG_DEFAULTS, ...catalogRaw };
+  catalog.autoSync = catalog.autoSync !== false;
+  const syncHours = Number(catalog.syncIntervalHours);
+  if (!Number.isFinite(syncHours) || syncHours <= 0 || syncHours > 168) {
+    if (catalogRaw.syncIntervalHours !== undefined) {
+      warnings.push(`config.catalog.syncIntervalHours must be between 0 and 168 hours; using ${CATALOG_DEFAULTS.syncIntervalHours}`);
+    }
+    catalog.syncIntervalHours = CATALOG_DEFAULTS.syncIntervalHours;
+  } else {
+    catalog.syncIntervalHours = syncHours;
+  }
+
   return {
     config: {
       gateway,
       cursor,
       routing,
       privacy,
+      catalog,
       providers,
       models,
     },
@@ -391,6 +410,7 @@ function loadConfig(file, options = {}) {
 module.exports = {
   PROVIDER_TYPES,
   GATEWAY_DEFAULTS,
+  CATALOG_DEFAULTS,
   defaultDataDir,
   interpolate,
   slug,

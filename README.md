@@ -47,22 +47,21 @@ AnyCursor is an open-source, self-hosted **model gateway** and **Grok Build exte
 | Fact | Value |
 | --- | --- |
 | Project | AnyCursor, by Engram Labs |
-| Version | 0.6.0 "Relay" (Windows stable; Linux server packages alpha) |
+| Version | 0.7.0 "Pulse" (Windows stable; Linux server packages alpha) |
 | Category | BYOK model gateway, AI proxy, editor extension |
 | Works with | Grok Build (formerly Cursor) 3.x |
-| Platforms | Windows 10/11 (stable); Linux server packages 0.6.0 (alpha) |
+| Platforms | Windows 10/11 (stable); Linux server packages 0.7.0 (alpha) |
 | License | MIT |
 | Official source | https://github.com/EngramLabs-si/AnyCursor |
 | Not affiliated with | xAI, Grok Build, Cursor or Anysphere |
 
-## What's new in 0.6.0 "Relay"
+## What's new in 0.7.0 "Pulse"
 
-- **Grok Build 3.34 compatibility.** Grok Build 3.34+ release builds ignore the old `--test-backend-url` launch flag. AnyCursor now writes the private-inference config (`grok-build-private-inference.toml`) from your dashboard models and keeps older builds on the shortcut flag. The local compatibility setup backs up originals and can be restored at any time with `node scripts/patch-grok-build.js --restore`.
-- **Model picker and details.** AnyCursor models carry context-window switches (for example 272K / 1M), reasoning effort tiers, provider labels and tooltips from the dashboard and models.dev. Effort is shown muted next to the model name, and Grok Build's native models stay in the picker alongside yours.
-- **Gateway fixes.** Served model IDs now resolve correctly (fixing "not configured in AnyCursor" for models without legacy IDs), long-context thresholds and reasoning effort are passed through, and the Context Usage ring populates for AnyCursor models.
-- **Dashboard rework.** New AnyCursor-site theme with reworked sidebar, top bar, provider routing node, model and provider sheet cards, dark Raw JSON editor, custom scrollbars and mobile layouts. The Home page shows how Grok Build is routed and the latest client-patch timestamp.
-- **Installation integrity.** Only the Molten engine, agent-host daemon and workbench focus helper are touched locally; the desktop workbench's `product.json` checksum entry is updated to match, so installation-integrity checks pass and the other checksum-listed files stay stock. The workbench fix makes F6 / Shift+F6 focus cycling skip a missing horizontal activity bar instead of showing `Unknown part workbench.parts.activitybar`.
-- **Tests.** 61 automated tests cover the gateway, catalog, config, providers and the local patcher.
+- **Live provider model lists.** Add a provider API key and AnyCursor asks the upstream API which models that key can use — including paid and plan-specific models — then shows them on the provider page with one-click Add. OpenAI-compatible, Anthropic and Google listing endpoints are supported; Azure OpenAI and Bedrock keep using manual models and models.dev enrichment.
+- **Background catalog sync.** Provider lists and models.dev are cached under the gateway data directory and refreshed in the background every 6 hours by default (`catalog.syncIntervalHours`). `Sync now` and `Sync all` are available in the dashboard.
+- **Up-to-date model details.** Sync reads model id, display name, context window, output limit, reasoning effort levels, modalities, capabilities and pricing from the upstream API first and fills missing fields from models.dev. Configured models are reconciled automatically: metadata updates in place, and a model id that disappeared upstream is remapped to a confident same-family replacement with the old id kept as a legacy alias.
+- **Grok Build 3.35 picker fix.** The workbench compatibility patch enables the AnyCursor catalog in the newer React model picker and merges it with native models, so AnyCursor models keep both Context Size and Reasoning settings. Local patches remain backed up and reversible, and `shortcut-guard` now refreshes the private-inference TOML when the config changes.
+- **Tests.** 69 automated tests cover the gateway, catalog sync, models.dev fallback, config reconciliation, providers and the local patcher.
 
 ## Features
 
@@ -147,9 +146,9 @@ If you do configure a Grok Build key or override URL, Grok Build can refuse firs
 
 Manual routing, only if you skip shortcut patching: on Grok Build 3.33 and older launch it with `--test-backend-url http://127.0.0.1:43110`, or run **AnyCursor: Repair Grok Build Shortcuts**. On 3.34 and newer that flag is ignored; the private-inference config below is what routes requests.
 
-## Linux (0.6.0 "Relay")
+## Linux (0.7.0 "Pulse")
 
-> **Linux 0.6.0 is an alpha / R&D build, not a finished release.**
+> **Linux 0.7.0 is an alpha / R&D build, not a finished release.**
 >
 > Linux support is **not fully tested or developed perfectly yet**. It is under
 > active development by the **Engram Labs R&D Department**. We will publish a
@@ -159,7 +158,7 @@ Manual routing, only if you skip shortcut patching: on Grok Build 3.33 and older
 > own Linux environment — the DIY route is intentional. The Windows release is
 > the current stable path.
 
-AnyCursor 0.6.0 "Relay" adds native Linux **server** packages (alpha). The package runs
+AnyCursor 0.7.0 "Pulse" adds native Linux **server** packages (alpha). The package runs
 the gateway under systemd and bundles Node.js 24 LTS, so the host does not need
 a system Node upgrade or NodeSource repository.
 
@@ -172,13 +171,13 @@ treat the table as the target until the release notes say it is verified.
 
 ```bash
 # Debian / Ubuntu
-sudo apt install ./anycursor_0.6.0-1_amd64.deb
+sudo apt install ./anycursor_0.7.0-1_amd64.deb
 
 # AlmaLinux / Rocky Linux / Fedora
-sudo dnf install ./anycursor-0.6.0-1.x86_64.rpm
+sudo dnf install ./anycursor-0.7.0-1.x86_64.rpm
 
 # Arch Linux (alpha, untested)
-sudo pacman -U ./anycursor-0.6.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./anycursor-0.7.0-1-x86_64.pkg.tar.zst
 ```
 
 The package creates the unprivileged `anycursor` service user, binds to
@@ -303,6 +302,17 @@ A model has a stable AnyCursor ID, a Grok Build-facing ID, the real provider mod
 - the provider receives `model`
 - the picker shows `displayName`
 
+Catalog sync is configured under `catalog`:
+
+```json
+"catalog": {
+  "autoSync": true,
+  "syncIntervalHours": 6
+}
+```
+
+`autoSync` refreshes provider model lists and models.dev in the background; set it to `false` to rely only on the dashboard buttons or `POST /api/catalog/sync`. Provider caches stay under `<gateway.dataDir>/cache/` and never contain API keys.
+
 ### Grok Build 3.x Agent Host IDs
 
 Grok Build routes model IDs it classifies as BYOK back to its own backend. AnyCursor avoids that by generating non-BYOK Grok Build IDs with a configurable prefix:
@@ -347,7 +357,9 @@ GET  /api/models          effective model list
 GET  /api/config          redacted config + warnings + restart requirements
 POST /api/config          validate, back up, save, apply live
 POST /api/config/reload   reload the file from disk
-POST /api/lookup-model    limits, reasoning and capabilities for a model id
+POST /api/lookup-model       limits, reasoning and capabilities for a model id
+GET  /api/catalog            cached provider model lists + models.dev status
+POST /api/catalog/sync       sync one provider (body.provider) or every provider
 GET  /api/models-dev/providers   catalogue providers for the picker
 GET  /health              health endpoint
 ```
@@ -516,7 +528,7 @@ That message comes from Grok Build, not AnyCursor, and it means its private-infe
 
 ### Context usage chart is empty for AnyCursor models
 
-Update to 0.6.0 and restart Grok Build. Earlier builds left the Context Usage tray empty for BYOK turns; 0.6.0 advertises the model's context and output limits from the dashboard and fills the tray (for example `1% Full` with the token estimate). If it is still empty, run `node scripts/patch-grok-build.js --check` and confirm the gateway and extension are the 0.6.0 versions.
+Update to 0.7.0 and restart Grok Build. Earlier builds left the Context Usage tray empty for BYOK turns; current releases advertise the model's context and output limits from the dashboard and fill the tray (for example `1% Full` with the token estimate). If it is still empty, run `node scripts/patch-grok-build.js --check` and confirm the gateway and extension are the 0.7.0 versions.
 
 ### Grok Build refuses a native model ("does not support custom API keys")
 
@@ -644,7 +656,7 @@ The installer seeds `%LOCALAPPDATA%\AnyCursor\config.json`, builds and installs 
 
 ### Does AnyCursor support Linux?
 
-AnyCursor 0.6.0 "Relay" ships Linux **server** packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on `x86_64`. The package runs the gateway under systemd and bundles Node.js. Linux desktop integration is planned for 0.6.1. See [deploy/linux/README.md](deploy/linux/README.md).
+AnyCursor 0.7.0 "Pulse" ships Linux **server** packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on `x86_64`. The package runs the gateway under systemd and bundles Node.js. Linux desktop integration is planned for a later release. See [deploy/linux/README.md](deploy/linux/README.md).
 
 ### Does AnyCursor work with native tools, MCP servers and subagents?
 

@@ -70,9 +70,11 @@ function enrichModel(model, catalog) {
   };
 }
 
-async function fetchModelsDev(fetchImpl = fetch) {
+async function fetchModelsDev(fetchImpl = fetch, options = {}) {
   const res = await fetchImpl(MODELS_DEV_URL, {
-    headers: { 'user-agent': 'anycursor/0.1' },
+    headers: { 'user-agent': 'anycursor/0.7', accept: 'application/json' },
+    redirect: 'error',
+    signal: options.signal || AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`models.dev ${res.status} ${res.statusText}`);
   return res.json();
@@ -95,8 +97,16 @@ function describe(entry) {
     id: entry.id || '',
     name: entry.name || entry.id || '',
     family: entry.family || '',
+    releaseDate: entry.release_date || entry.last_updated || '',
+    lastUpdated: entry.last_updated || entry.release_date || '',
     contextWindow: Number(limit.context) || 0,
     maxOutput: Number(limit.output) || 0,
+    pricing: {
+      input: Number(cost.input) || 0,
+      output: Number(cost.output) || 0,
+      cacheRead: Number(cost.cache_read) || 0,
+      cacheWrite: Number(cost.cache_write) || 0,
+    },
     capabilities: {
       tools: entry.tool_call === true,
       vision: entry.attachment === true || inputs.includes('image'),
@@ -110,6 +120,75 @@ function describe(entry) {
       ? 'high'
       : (tiers.length ? tiers[0].id : ''),
   };
+}
+
+function providerCandidates(providerName, providerConfig) {
+  const config = providerConfig || {};
+  let host = '';
+  let port = '';
+  try {
+    const endpoint = new URL(String(config.baseUrl || config.endpoint || ''));
+    host = endpoint.hostname.toLowerCase();
+    port = endpoint.port;
+  } catch (_) { /* non-URL endpoints have no host hints */ }
+
+  const hostMatches = (domain) => host === domain || host.endsWith(`.${domain}`);
+
+  // Provider ids used by models.dev, inferred from the endpoint when the
+  // configured id is missing or stale. Compare parsed hostnames, never
+  // substrings of the raw URL: `evil-ollama.com` is not `ollama.com`.
+  const hostIds = [];
+  if (hostMatches('ollama.com')) hostIds.push('ollama-cloud');
+  if (host === 'localhost' || host === '127.0.0.1' || host === '::1'
+      || host === '[::1]' || port === '11434') {
+    hostIds.push('ollama');
+  }
+  for (const [domain, id] of [
+    ['openrouter.ai', 'openrouter'], ['opencode.ai', 'opencode'], ['openai.com', 'openai'],
+    ['anthropic.com', 'anthropic'], ['googleapis.com', 'google'], ['deepseek.com', 'deepseek'],
+    ['mistral.ai', 'mistral'], ['groq.com', 'groq'],
+  ]) {
+    if (hostMatches(domain)) hostIds.push(id);
+  }
+  return [...new Set([config.modelsDevProvider, config.credential, ...hostIds, providerName].filter(Boolean).map(String))];
+}
+
+function searchCatalog(catalog, modelId) {
+  const wanted = String(modelId || '').toLowerCase();
+  if (!wanted) return null;
+  let partial = null;
+  for (const [providerId, provider] of Object.entries(catalog || {})) {
+    for (const [id, entry] of Object.entries((provider && provider.models) || {})) {
+      const lower = String(id).toLowerCase();
+      if (lower === wanted) return { providerId, entry };
+      if (!partial && (lower.endsWith(`:${wanted}`) || lower.endsWith(`/${wanted}`))) partial = { providerId, entry };
+    }
+  }
+  return partial;
+}
+
+function metadataFor(catalog, providerId, entry) {
+  return { providerId, source: 'models.dev', meta: describe(entry) };
+}
+
+/**
+ * Look up one model id on models.dev. Provider-specific entries win, then the
+ * same id under any provider. Accepts extra aliases (for canonical ids).
+ */
+function lookupMetadata(catalog, providerName, provider, modelIds) {
+  const ids = [...new Set((Array.isArray(modelIds) ? modelIds : [modelIds]).filter(Boolean).map(String))];
+  if (!ids.length) return null;
+  for (const providerId of providerCandidates(providerName, provider)) {
+    for (const id of ids) {
+      const entry = findModel(catalog, providerId, id);
+      if (entry) return metadataFor(catalog, providerId, entry);
+    }
+  }
+  for (const id of ids) {
+    const found = searchCatalog(catalog, id);
+    if (found) return metadataFor(catalog, found.providerId, found.entry);
+  }
+  return null;
 }
 
 function enrichConfig(config, catalog) {
@@ -130,4 +209,7 @@ module.exports = {
   enrichConfig,
   describe,
   fetchModelsDev,
+  providerCandidates,
+  searchCatalog,
+  lookupMetadata,
 };

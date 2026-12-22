@@ -239,6 +239,10 @@ class ConfigService {
     };
   }
 
+  effectiveRaw() {
+    return this.vault && this.vault.enabled ? this.vault.decryptConfig(this.raw || {}) : clone(this.raw || {});
+  }
+
   save(nextRaw) {
     if (!nextRaw || typeof nextRaw !== 'object') throw new Error('config must be an object');
     const previous = this.vault && this.vault.enabled ? this.vault.decryptConfig(this.raw || {}) : (this.raw || {});

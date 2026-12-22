@@ -31,6 +31,7 @@ const selections = require('./selections');
 const usage = require('./usage');
 const discovered = require('./discovered');
 const modelsDev = require('../catalog/models-dev');
+const catalogSync = require('../catalog/sync');
 const auth = require('./auth');
 const access = require('./access');
 const privateInference = require('./private-inference');
@@ -129,6 +130,8 @@ function watchConfig() {
       if (JSON.stringify(configService.raw || null) === before) return;
       applyConfig();
       console.log(`[anycursor] config reloaded from ${CONFIG_PATH}`);
+      scheduleCatalogSync();
+      queueCatalogSync();
     }, 250);
   };
   try {
@@ -155,6 +158,10 @@ const DATA_DIR = process.env.ANY_CURSOR_DATA_DIR
   || path.join(__dirname, '..', '..', 'data');
 const MAX_CAPTURE = 8 * 1024 * 1024;
 const SAVE_BODIES = argv.includes('--save-bodies') || process.env.CURSOR_PROXY_SAVE_BODIES === '1';
+const catalogStore = new catalogSync.CatalogStore({
+  dataDir: DATA_DIR,
+  logger: (message) => console.error(`[anycursor] ${message}`),
+});
 const adapter = require('./adapter');
 const privacy = require('./privacy');
 
@@ -846,66 +853,141 @@ function redactModel(model) {
   };
 }
 
-let modelsDevCache = { at: 0, data: null };
+function catalogIntervalMs() {
+  const config = currentConfig() || {};
+  const hours = Number(config.catalog && config.catalog.syncIntervalHours) || 6;
+  return hours * 60 * 60 * 1000;
+}
 
 async function lookupModelMetadata(providerName, modelId) {
   if (!modelId) return null;
-  if (!modelsDevCache.data || Date.now() - modelsDevCache.at > 10 * 60 * 1000) {
-    modelsDevCache = { at: Date.now(), data: await modelsDev.fetchModelsDev() };
+  if (catalogStore.modelsDevStale(catalogIntervalMs())) {
+    await catalogStore.refreshModelsDev({ intervalMs: catalogIntervalMs() });
   }
+  const data = catalogStore.modelsDevData();
+  if (!data) return null;
   const config = currentConfig() || {};
   const provider = (config.providers || {})[providerName] || {};
-  let host = '';
-  let port = '';
-  try {
-    const endpoint = new URL(String(provider.baseUrl || ''));
-    host = endpoint.hostname.toLowerCase();
-    port = endpoint.port;
-  } catch (_) { /* non-URL endpoints have no host hints */ }
-
-  const hostMatches = (domain) => host === domain || host.endsWith(`.${domain}`);
-
-  // Provider ids used by models.dev, inferred from the endpoint when the
-  // configured id is missing or stale. Compare parsed hostnames, never
-  // substrings of the raw URL: `evil-ollama.com` is not `ollama.com`.
-  const hostIds = [];
-  if (hostMatches('ollama.com')) hostIds.push('ollama-cloud');
-  if (host === 'localhost' || host === '127.0.0.1' || host === '::1'
-      || host === '[::1]' || port === '11434') {
-    hostIds.push('ollama');
-  }
-  for (const [domain, id] of [
-    ['openrouter.ai', 'openrouter'], ['opencode.ai', 'opencode'], ['openai.com', 'openai'],
-    ['anthropic.com', 'anthropic'], ['googleapis.com', 'google'], ['deepseek.com', 'deepseek'],
-    ['mistral.ai', 'mistral'], ['groq.com', 'groq'],
-  ]) {
-    if (hostMatches(domain)) hostIds.push(id);
-  }
-
-  const candidates = [...new Set([provider.modelsDevProvider, provider.credential, ...hostIds, providerName].filter(Boolean).map(String))];
-  for (const id of candidates) {
-    const entry = modelsDev.findModel(modelsDevCache.data, id, modelId);
-    if (entry) return { providerId: id, source: 'models.dev', meta: modelsDev.describe(entry) };
-  }
-
-  // Last resort: the same model id under any provider in the catalogue.
-  const global = searchCatalog(modelsDevCache.data, modelId);
-  if (global) return { providerId: global.providerId, source: 'models.dev', meta: modelsDev.describe(global.entry) };
-  return null;
+  return modelsDev.lookupMetadata(data, providerName, provider, [modelId]);
 }
 
-function searchCatalog(catalog, modelId) {
-  const wanted = String(modelId || '').toLowerCase();
-  if (!wanted) return null;
-  let partial = null;
-  for (const [providerId, provider] of Object.entries(catalog || {})) {
-    for (const [id, entry] of Object.entries((provider && provider.models) || {})) {
-      const lower = String(id).toLowerCase();
-      if (lower === wanted) return { providerId, entry };
-      if (!partial && (lower.endsWith(`:${wanted}`) || lower.endsWith(`/${wanted}`))) partial = { providerId, entry };
+let catalogSyncRunning = null;
+let catalogTimer = null;
+let catalogStartTimer = null;
+
+async function syncCatalogNow(options = {}) {
+  if (catalogSyncRunning) return catalogSyncRunning;
+  catalogSyncRunning = (async () => {
+    const config = currentConfig();
+    if (!config) return { ok: false, error: 'configuration could not be loaded', providers: {} };
+    const intervalMs = catalogIntervalMs();
+    const allProviders = config.providers || {};
+    let names = Array.isArray(options.providers)
+      ? options.providers.filter((name) => Object.prototype.hasOwnProperty.call(allProviders, name))
+      : Object.keys(allProviders);
+    const modelsDevStale = catalogStore.modelsDevStale(intervalMs);
+    if (options.onlyStale) {
+      names = names.filter((name) => {
+        const entry = catalogStore.providerEntry(name);
+        if (!entry || !entry.syncedAt) return true;
+        const at = Date.parse(entry.syncedAt);
+        return !Number.isFinite(at) || Date.now() - at >= intervalMs;
+      });
+      if (!names.length && !modelsDevStale) return { ok: true, skipped: true, providers: {}, catalog: catalogStore.catalog() };
     }
+    const result = await catalogStore.syncProviders(config, (provider) => providerApiKey(provider), {
+      names,
+      forceModelsDev: options.forceModelsDev === true,
+      modelsDevIntervalMs: intervalMs,
+    });
+    const syncedNames = names.filter((name) => result.providers[name] && result.providers[name].ok);
+    let reconcile = { changed: false, changes: [] };
+    if (syncedNames.length) {
+      const catalogs = {};
+      for (const name of syncedNames) {
+        const entry = catalogStore.providerEntry(name);
+        if (entry) catalogs[name] = entry;
+      }
+      const latestRaw = configService.effectiveRaw();
+      const outcome = catalogSync.reconcileModels(latestRaw, catalogs, catalogStore.modelsDevData());
+      reconcile = { changed: outcome.changed, changes: outcome.changes };
+      if (outcome.changed) {
+        const saved = configService.save(outcome.config);
+        applyConfig();
+        log({
+          id: ++seq, ts: new Date().toISOString(), dir: 'catalog-reconcile',
+          models: configService.config.models.length, backup: saved.backup,
+          changes: outcome.changes,
+        });
+      }
+    }
+    const lastRun = {
+      at: new Date().toISOString(),
+      changes: reconcile.changes,
+      providers: Object.fromEntries(Object.entries(result.providers || {}).map(([name, info]) => [name, {
+        ok: !!info.ok,
+        error: info.error || '',
+        modelCount: info.entry && info.entry.modelCount ? info.entry.modelCount : 0,
+      }])),
+    };
+    catalogStore.lastRun = lastRun;
+    catalogStore.saveProviders();
+    return {
+      ok: true,
+      skipped: false,
+      modelsDev: {
+        ok: !!(result.modelsDev && result.modelsDev.ok),
+        syncedAt: catalogStore.modelsDevSyncedAt(),
+        error: (result.modelsDev && result.modelsDev.error) || '',
+      },
+      providers: lastRun.providers,
+      reconcile,
+      catalog: catalogStore.catalog(),
+    };
+  })();
+  try {
+    return await catalogSyncRunning;
+  } finally {
+    catalogSyncRunning = null;
   }
-  return partial;
+}
+
+function scheduleCatalogSync() {
+  if (catalogTimer) {
+    clearInterval(catalogTimer);
+    catalogTimer = null;
+  }
+  const config = currentConfig();
+  if (!config || !config.catalog || config.catalog.autoSync === false) return;
+  if (process.env.ANY_CURSOR_DISABLE_CATALOG_SYNC === '1') return;
+  const intervalMs = Math.max(60 * 1000, catalogIntervalMs());
+  catalogTimer = setInterval(() => {
+    const current = currentConfig();
+    if (!current || !current.catalog || current.catalog.autoSync === false) return;
+    syncCatalogNow({ onlyStale: true }).catch((error) => {
+      console.error(`[anycursor] catalog sync failed: ${error && error.message ? error.message : error}`);
+    });
+  }, intervalMs);
+  if (catalogTimer.unref) catalogTimer.unref();
+}
+
+let catalogKickTimer = null;
+function queueCatalogSync(delayMs = 1500) {
+  const config = currentConfig();
+  if (!config || !config.catalog || config.catalog.autoSync === false) return;
+  if (process.env.ANY_CURSOR_DISABLE_CATALOG_SYNC === '1') return;
+  if (catalogKickTimer) clearTimeout(catalogKickTimer);
+  catalogKickTimer = setTimeout(() => {
+    catalogKickTimer = null;
+    syncCatalogNow({ onlyStale: true }).then((result) => {
+      if (result && result.reconcile && result.reconcile.changes && result.reconcile.changes.length) {
+        console.log(`[anycursor] catalog sync updated ${result.reconcile.changes.length} model(s)`);
+      }
+    }).catch((error) => {
+      console.error(`[anycursor] catalog sync failed: ${error && error.message ? error.message : error}`);
+    });
+  }, delayMs);
+  if (catalogKickTimer.unref) catalogKickTimer.unref();
 }
 
 function clientAlert() {
@@ -967,6 +1049,7 @@ function statusPayload(principal = null) {
     privacy: privacy.snapshot(config),
     client: clientState(config),
     clientAlert: clientAlert(),
+    catalog: catalogStore.status(),
   };
 }
 
@@ -1353,6 +1436,8 @@ function handleLocal(req, res) {
         try {
           const result = configService.save(next);
           applyConfig();
+          scheduleCatalogSync();
+          queueCatalogSync();
           auditAccess(req, principal, 'write', 'config', true, 200);
           log({
             id: ++seq, ts: new Date().toISOString(), dir: 'config-save',
@@ -1391,6 +1476,38 @@ function handleLocal(req, res) {
     return true;
   }
 
+  if (pathname === '/api/catalog' && (req.method === 'GET' || req.method === 'HEAD')) {
+    if (!guard('read', 'config')) return true;
+    sendJson(res, 200, { ok: true, ...catalogStore.catalog() }, headOnly);
+    return true;
+  }
+
+  if (pathname === '/api/catalog/sync' && req.method === 'POST') {
+    if (!guard('write', 'config')) return true;
+    if (!allowWrite()) return true;
+    readJsonBody(req).then(async (body) => {
+      try {
+        const provider = body && body.provider !== undefined && body.provider !== null && body.provider !== ''
+          ? String(body.provider)
+          : '';
+        const config = currentConfig() || {};
+        if (provider && !Object.prototype.hasOwnProperty.call(config.providers || {}, provider)) {
+          sendJson(res, 400, { ok: false, error: `unknown provider "${provider}"` });
+          return;
+        }
+        const forceModelsDev = body && body.forceModelsDev === true;
+        const result = await syncCatalogNow({
+          providers: provider ? [provider] : undefined,
+          forceModelsDev,
+        });
+        sendJson(res, result.ok ? 200 : 503, result);
+      } catch (error) {
+        clientError(res, 502, 'catalog sync failed', error);
+      }
+    }).catch((error) => clientError(res, 400, 'invalid request body', error));
+    return true;
+  }
+
   if (pathname === '/api/config/reload' && req.method === 'POST') {
     if (!guard('write', 'config')) return true;
     if (!allowWrite()) return true;
@@ -1401,6 +1518,8 @@ function handleLocal(req, res) {
       return true;
     }
     applyConfig();
+    scheduleCatalogSync();
+    queueCatalogSync();
     log({ id: ++seq, ts: new Date().toISOString(), dir: 'config-reload', path: CONFIG_PATH });
     sendJson(res, 200, configPayload({ ok: true }));
     return true;
@@ -1412,10 +1531,12 @@ function handleLocal(req, res) {
     if (!guard('read', 'config')) return true;
     (async () => {
       try {
-        if (!modelsDevCache.data || Date.now() - modelsDevCache.at > 10 * 60 * 1000) {
-          modelsDevCache = { at: Date.now(), data: await modelsDev.fetchModelsDev() };
+        if (catalogStore.modelsDevStale(catalogIntervalMs())) {
+          await catalogStore.refreshModelsDev({ intervalMs: catalogIntervalMs() });
         }
-        const providers = Object.entries(modelsDevCache.data || {})
+        const data = catalogStore.modelsDevData();
+        if (!data) throw new Error(catalogStore.modelsDev.error || 'models.dev unavailable');
+        const providers = Object.entries(data || {})
           .map(([id, entry]) => ({
             id,
             name: (entry && entry.name) || id,
@@ -1423,7 +1544,7 @@ function handleLocal(req, res) {
           }))
           .filter((entry) => entry.models > 0)
           .sort((a, b) => a.name.localeCompare(b.name));
-        sendJson(res, 200, { ok: true, providers }, req.method === 'HEAD');
+        sendJson(res, 200, { ok: true, providers, syncedAt: catalogStore.modelsDevSyncedAt() }, req.method === 'HEAD');
       } catch (error) {
         clientError(res, 502, 'provider catalogue unavailable', error);
       }
@@ -1879,6 +2000,8 @@ function start() {
       console.log(`[anycursor] default upstream: ${DEFAULT_UPSTREAM}`);
       console.log(`[anycursor] config: ${CONFIG_PATH}${configService.config ? '' : ' (not loaded)'}`);
       console.log(`[anycursor] logs: ${LOG_DIR}`);
+      scheduleCatalogSync();
+      queueCatalogSync();
       resolve({ host: HOST, port: PORT });
     });
   });
@@ -1904,4 +2027,5 @@ module.exports = {
   reloadConfig: () => { configService.load(); return applyConfig(); },
   getStatus: () => statusPayload(),
   configPath: CONFIG_PATH,
+  catalogStore,
 };

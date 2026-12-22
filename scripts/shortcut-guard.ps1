@@ -178,7 +178,8 @@ function Update-GrokBuildPatch([string]$exePath) {
     (Join-Path $app "extensions\cursor-agent-host\dist\agent-host-daemon\dist\bin\daemon.cjs"),
     (Join-Path $app "out\vs\workbench\workbench.desktop.main.js"),
     (Join-Path $app "out\vs\workbench\workbench.glass.main.js"),
-    (Join-Path $app "product.json")
+    (Join-Path $app "product.json"),
+    (Join-Path $env:LOCALAPPDATA "AnyCursor\config.json")
   )
   $fingerprint = (@($targets | ForEach-Object {
     if (Test-Path $_) { $file = Get-Item $_; "$($file.Length):$($file.LastWriteTimeUtc.Ticks)" } else { "missing" }

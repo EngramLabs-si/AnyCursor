@@ -144,6 +144,24 @@
         }
       }
     },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autoSync": {
+          "type": "boolean",
+          "default": true,
+          "description": "Refresh provider model lists and models.dev in the background."
+        },
+        "syncIntervalHours": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 168,
+          "default": 6,
+          "description": "Hours between background catalog refreshes."
+        }
+      }
+    },
     "providers": {
       "type": "object",
       "minProperties": 1,
