@@ -40,7 +40,7 @@ class CatalogStore {
     this.logger = options.logger || (() => {});
     this.modelsDev = readJson(this.modelsDevFile, { syncedAt: '', attemptedAt: '', error: '', data: null });
     const providers = readJson(this.providersFile, { providers: {}, lastRun: null });
-    if (providers && providers.version === 2 && providers.providers && typeof providers.providers === 'object') {
+    if (providers && providers.version === 3 && providers.providers && typeof providers.providers === 'object') {
       this.providers = providers.providers;
       this.lastRun = providers.lastRun ? providers.lastRun : null;
     } else {
@@ -69,7 +69,7 @@ class CatalogStore {
   saveProviders() {
     try {
       writeJson(this.providersFile, {
-        version: 2,
+        version: 3,
         providers: this.providers,
         lastRun: this.lastRun,
       });

@@ -143,6 +143,7 @@ function normalizeUpstreamModel(raw, api) {
   if (!id) return null;
   if (api === 'google') id = id.replace(/^models\//, '');
   const name = firstString(raw.name, raw.display_name, raw.displayName, raw.title, id);
+  const description = firstString(raw.description, raw.desc, raw.summary);
   const contextWindow = positiveInt(
     (raw.limit && raw.limit.context)
     ?? raw.context_length ?? raw.contextLength ?? raw.context_window ?? raw.contextWindow
@@ -174,6 +175,7 @@ function normalizeUpstreamModel(raw, api) {
   return {
     id,
     name,
+    description,
     canonicalId,
     family,
     releaseDate: firstString(raw.release_date, raw.releaseDate, typeof raw.created === 'string' ? raw.created : ''),
@@ -216,6 +218,7 @@ function mergeModelMeta(upstream, devMeta) {
   return {
     id: upstream.id,
     name,
+    description: upstream.description || dev.description || '',
     canonicalId: upstream.canonicalId || '',
     family: upstream.family || dev.family || '',
     releaseDate: upstream.releaseDate || dev.releaseDate || '',

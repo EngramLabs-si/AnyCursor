@@ -325,6 +325,8 @@
     transition: background .12s, transform .08s, box-shadow .08s;
   }
   .minibtn:hover { background: var(--softo); box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px); }
+  .minibtn.primary { background: var(--orange); border: 2px solid var(--ink); color: #fff; font-weight: 700; box-shadow: 2px 2px 0 var(--ink); }
+  .minibtn.primary:hover { background: #ff6a26; color: #fff; transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
   .sheet .table th { padding: 12px 14px; }
   .sheet .table td { height: 62px; padding: 0 14px; font-size: 14px; }
   .sheet .table th:first-child, .sheet .table td:first-child { padding-left: 22px; }
@@ -389,17 +391,16 @@
   .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); font-weight: 500; }
   .status .dot { width: 8px; height: 8px; }
   .tag {
-    display: inline-flex; align-items: center; gap: 5px; height: 23px; padding: 0 9px; border-radius: 999px;
-    background: #f7f7f5; border: 1px solid #e2e2de;
-    font-family: var(--display); font-size: 10.5px; font-weight: 600; letter-spacing: .015em;
-    color: var(--ink-2); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px;
+    border-radius: 6px; background: #fff; border: 1px solid var(--line-2);
+    font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--ink-2); white-space: nowrap;
   }
-  .tag.free { background: #eaf7ef; border-color: #bfe3cc; color: #176a3b; }
-  .tag.free::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #1f7a45; }
-  .tag.reasoning { background: #fff3ec; border-color: #ffd8c4; color: #a53300; }
-  .tag.vision { background: #eef3ff; border-color: #cbd9ff; color: #274aa3; }
-  .tag.tools { background: #f4f4f2; border-color: #dfdfdb; color: #444442; }
-  .tag.source { background: transparent; border-style: dashed; color: var(--muted); font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0; padding: 0 8px; }
+  .tag.free { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tag.free::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #65d68d; }
+  .tag.reasoning { background: var(--softo); border-color: #ffd9c7; color: var(--deep); }
+  .tag.vision { background: #f5f7fb; border-color: #d9e0ec; color: #34435f; }
+  .tag.tools { background: #fff; border-color: var(--line-2); color: var(--ink-2); }
   .right { text-align: right; }
   .nowrap { white-space: nowrap; }
   .chev-cell { width: 34px; text-align: right; opacity: 0; transition: opacity .12s; }
@@ -585,16 +586,91 @@
   .discover-row .id { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .discover-row .meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-  .catalog-list { max-height: 440px; overflow: auto; margin-top: 8px; border-top: 1px solid var(--line); }
-  .catalog-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f1f1ee; }
-  .catalog-row:last-child { border-bottom: 0; }
-  .catalog-row .c-main { flex: 1; min-width: 0; }
-  .catalog-row .c-name { font-size: 13px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .catalog-row .c-id { margin-top: 1px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .catalog-row .c-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .catalog-row .c-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .catalog-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px;
+    max-height: 590px; overflow: auto; margin-top: 10px; padding: 4px 18px 14px 2px;
+  }
+  .cat-card {
+    display: flex; flex-direction: column; min-width: 0;
+    border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    padding: 13px 13px 12px; box-shadow: 4px 4px 0 #f1f1ee;
+    transition: border-color .12s, box-shadow .1s, transform .1s;
+  }
+  .cat-card:hover { border-color: var(--ink); box-shadow: 5px 5px 0 var(--ink); transform: translate(-1px, -1px); }
+  .cat-card.added { border-color: #ffd9c7; background: linear-gradient(180deg, #fffaf7 0%, #fff 58%); box-shadow: 4px 4px 0 #ffe1d1; }
+  .cat-card.added:hover { border-color: var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+  .cat-head { display: flex; align-items: flex-start; gap: 10px; }
+  .cat-icon { flex: none; width: 34px; height: 34px; border-radius: 9px; background: #fff; border: 1px solid var(--line-2); display: grid; place-items: center; overflow: hidden; }
+  .cat-icon .logo { width: 34px; height: 34px; border-radius: 9px; border: 0; background: transparent; }
+  .cat-icon .logo.brand svg { width: 17px; height: 17px; }
+  .cat-headtext { min-width: 0; flex: 1; }
+  .cat-nameline { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .cat-name { font-family: var(--display); font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-state { display: inline-flex; align-items: center; gap: 5px; flex: none; font-family: var(--display); font-size: 10.5px; font-weight: 600; color: var(--green); }
+  .cat-state .dot { width: 6px; height: 6px; }
+  .cat-id { margin-top: 2px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-source { margin-top: 3px; font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: #92928e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-desc { margin: 9px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+  .cat-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; min-height: 22px; }
+  .cat-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  .cat-spec { min-width: 0; padding: 7px 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: #fafaf8; }
+  .cat-spec span { display: block; font-family: var(--mono); font-size: 8px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .cat-spec b { display: block; margin-top: 2px; font-family: var(--display); font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; }
+  .cat-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; flex: none; }
+  .cat-foot .minibtn { height: 29px; padding: 0 10px; font-size: 11.5px; }
   .catalog-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--ink-2); }
   .catalog-status .spacer { flex: 1; }
+
+  /* ---------------- model details modal ---------------- */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center;
+    padding: 24px; background: rgba(30, 30, 30, .42); backdrop-filter: blur(4px);
+  }
+  .modal-card {
+    width: min(680px, 100%); max-height: calc(100vh - 48px); overflow: auto;
+    padding: 22px 24px 20px; border: 2px solid var(--ink); border-radius: 18px; background: #fff;
+    box-shadow: 8px 8px 0 var(--orange);
+  }
+  .modal-head { display: flex; align-items: flex-start; gap: 13px; }
+  .modal-icon { flex: none; width: 42px; height: 42px; border-radius: 11px; background: #fff; border: 1px solid var(--line-2); display: grid; place-items: center; overflow: hidden; }
+  .modal-icon .logo { width: 42px; height: 42px; border-radius: 11px; border: 0; background: transparent; }
+  .modal-icon .logo.brand svg { width: 21px; height: 21px; }
+  .modal-titles { min-width: 0; flex: 1; }
+  .modal-eyebrow { font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--deep); }
+  .modal-card h2 { margin: 5px 0 0; font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.12; }
+  .modal-id { margin-top: 5px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  .modal-close {
+    flex: none; width: 32px; height: 32px; display: grid; place-items: center;
+    border: 1px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink);
+    font-family: var(--display); font-size: 20px; font-weight: 600; line-height: 1; cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink); transition: background .12s, transform .08s, box-shadow .08s;
+  }
+  .modal-close:hover { background: var(--softo); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+  .modal-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+  .modal-state { display: inline-flex; align-items: center; gap: 5px; font-family: var(--display); font-size: 11px; font-weight: 600; color: var(--green); }
+  .modal-state .dot { width: 6px; height: 6px; }
+  .modal-desc { margin: 12px 0 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fafaf8; font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+  .md-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+  .md-field { min-width: 0; padding: 9px 11px 8px; border: 1px solid var(--line); border-radius: 10px; background: #fafaf8; }
+  .md-field span { display: block; font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .md-field b { display: block; margin-top: 4px; font-family: var(--display); font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .md-field b.mono { font-family: var(--mono); font-size: 11px; font-weight: 500; word-break: break-all; }
+  .md-field small { display: block; margin-top: 1px; font-family: var(--sans); font-size: 10.5px; font-weight: 400; color: var(--muted); }
+  .modal-section { margin-top: 16px; }
+  .modal-label { margin-bottom: 7px; font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--deep); }
+  .effort-list { display: flex; gap: 6px; flex-wrap: wrap; }
+  .effort-chip { display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 7px; background: #fff; font-family: var(--display); font-size: 12px; font-weight: 600; color: var(--ink); }
+  .effort-chip.default { border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .effort-chip em { font-family: var(--mono); font-style: normal; font-size: 8px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--deep); }
+  .cap-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 7px; }
+  .cap-item { display: flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 12.5px; color: var(--ink); }
+  .cap-item.off { background: #fafaf8; color: var(--muted); }
+  .cap-check { flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font-size: 9px; font-weight: 700; }
+  .cap-item.off .cap-check { background: var(--line-2); color: #fff; }
+  .modal-note { font-size: 12px; color: var(--muted); }
+  .modal-foot { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
+  body.modal-open { overflow: hidden; }
 
   .empty { padding: 46px 20px 50px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; }
   .empty strong {
@@ -662,16 +738,23 @@
 
   /* ---------------- toast ---------------- */
   .toast {
-    position: fixed; right: 24px; bottom: 86px; z-index: 90; max-width: 400px;
-    padding: 12px 16px 12px 14px; border-radius: 14px;
-    border: 1px solid var(--line-2); border-left: 4px solid var(--orange);
-    background: #fff; color: var(--ink); font-family: var(--sans);
-    box-shadow: 0 18px 44px -18px rgba(16, 17, 20, .28), 4px 4px 0 rgba(30, 30, 30, .06);
+    position: fixed; right: 24px; bottom: 86px; z-index: 90; max-width: 390px;
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 13px 16px 13px 13px; border-radius: 14px;
+    border: 2px solid var(--ink); background: #fff; color: var(--ink); font-family: var(--sans);
+    box-shadow: 4px 4px 0 var(--ink);
     opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .18s, transform .18s;
   }
   .toast.show { opacity: 1; transform: none; pointer-events: auto; }
-  .toast.good { border-left-color: var(--green); }
-  .toast.bad { border-left-color: var(--red); }
+  .toast-ico {
+    width: 30px; height: 30px; flex: none; display: grid; place-items: center;
+    border-radius: 8px; border: 1.5px solid var(--ink); background: var(--orange); color: #fff;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .toast-ico svg { width: 15px; height: 15px; display: block; }
+  .toast.good .toast-ico { background: var(--green); }
+  .toast.bad .toast-ico { background: var(--red); }
+  .toast-copy { min-width: 0; flex: 1; padding-top: 1px; }
   .toast .t {
     font-family: var(--display); font-size: 13.5px; font-weight: 700;
     letter-spacing: -.015em; line-height: 1.25; margin-bottom: 3px; color: var(--ink);
@@ -849,6 +932,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -984,6 +1068,7 @@
   let META = null;
   let STATUS = null;
   let CATALOG = null;
+  let CATALOG_VIEW = null;
   let dirty = false;
   let query = '';
   let lastSelections = '';
@@ -1052,9 +1137,14 @@
   let statusFilter = '';
   let toastTimer = null;
 
+  function toastIcon(kind) {
+    if (kind === 'good') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 13 4 4L19 7"/></svg>';
+    if (kind === 'bad') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 8v5"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
+  }
   function toast(html, kind, title) {
     const el = $('toast');
-    el.innerHTML = (title ? `<div class="t">${title}</div>` : '') + `<div class="b">${html}</div>`;
+    el.innerHTML = `<span class="toast-ico">${toastIcon(kind)}</span><div class="toast-copy">${title ? `<div class="t">${title}</div>` : ''}<div class="b">${html}</div></div>`;
     el.className = 'toast show ' + (kind || '');
     clearTimeout(toastTimer);
     if (kind === 'good') toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
@@ -1696,16 +1786,31 @@
     const wanted = String(modelId || '').toLowerCase();
     return (CFG.models || []).find((m) => m.provider === providerName && String(m.model || '').toLowerCase() === wanted) || null;
   }
-  function catalogModelSummary(entry) {
-    const parts = [];
-    if (entry.contextWindow) parts.push(fmtTokens(entry.contextWindow) + ' context');
-    if (entry.maxOutput) parts.push(fmtTokens(entry.maxOutput) + ' out');
-    if (entry.effortTiers && entry.effortTiers.length) parts.push(entry.effortTiers.map((t) => t.label || t.id).join(' / '));
-    return parts.join(' · ');
+  function isFastCatalogModel(model) {
+    if (!model) return false;
+    if (model.fast === true) return true;
+    return /(?:^|[^a-z0-9])fast(?:$|[^a-z0-9])/i.test(`${model.id || ''} ${model.name || ''}`);
   }
-  function catalogSourceLabel(source) {
-    const parts = String(source || '').split('+').filter(Boolean);
-    return parts.map((part) => part === 'models.dev' ? 'models.dev' : part.charAt(0).toUpperCase() + part.slice(1)).join(' + ');
+  function catalogPricingLabel(model) {
+    if (model.free === true) return 'Free';
+    const p = model.pricing || {};
+    const known = model.pricingKnown === true || Object.values(p).some((value) => Number(value) > 0);
+    if (!known) return 'Not provided';
+    const parts = [];
+    if (Number(p.input) > 0) parts.push(`In $${Number(p.input)} / 1M`);
+    if (Number(p.output) > 0) parts.push(`Out $${Number(p.output)} / 1M`);
+    if (Number(p.cacheRead) > 0) parts.push(`Cache $${Number(p.cacheRead)} / 1M`);
+    return parts.length ? parts.join(' · ') : 'Free';
+  }
+  function configuredIndexForProviderModel(providerName, modelId) {
+    const wanted = String(modelId || '').toLowerCase();
+    return (CFG.models || []).findIndex((m) => m.provider === providerName && String(m.model || '').toLowerCase() === wanted);
+  }
+  function openConfiguredCatalogModel(providerName, modelId) {
+    const index = configuredIndexForProviderModel(providerName, modelId);
+    if (index < 0) return;
+    closeCatalogModel();
+    go('models', { model: index });
   }
   function catalogTags(entry) {
     const tags = [];
@@ -1714,8 +1819,130 @@
     if (caps.reasoning || (entry.effortTiers && entry.effortTiers.length)) tags.push({ cls: 'reasoning', label: 'Reasoning' });
     if (caps.vision) tags.push({ cls: 'vision', label: 'Vision' });
     if (caps.tools) tags.push({ cls: 'tools', label: 'Tools' });
-    if (entry.source) tags.push({ cls: 'source', label: catalogSourceLabel(entry.source) });
     return tags.map((tag) => `<span class="tag ${tag.cls}">${esc(tag.label)}</span>`).join(' ');
+  }
+  function catalogModelCard(providerName, model) {
+    const added = configuredForProviderModel(providerName, model.id);
+    const tiers = Array.isArray(model.effortTiers) ? model.effortTiers : [];
+    const effort = tiers.length
+      ? `${tiers.length} level${tiers.length === 1 ? '' : 's'}`
+      : (model.capabilities && model.capabilities.reasoning ? 'Toggle' : 'None');
+    const specs = [
+      ['Context', model.contextWindow ? fmtTokens(model.contextWindow) : '—'],
+      ['Output', model.maxOutput ? fmtTokens(model.maxOutput) : '—'],
+      ['Effort', effort],
+      ['Fast', isFastCatalogModel(model) ? 'Yes' : 'No'],
+    ];
+    const tags = catalogTags(model);
+    const desc = model.description ? `<p class="cat-desc">${esc(model.description)}</p>` : '';
+    return `<article class="cat-card${added ? ' added' : ''}">
+      <div class="cat-head">
+        <span class="cat-icon cell">${modelIcon({ id: model.id, model: model.id, vendor: model.family, displayName: model.name })}</span>
+        <div class="cat-headtext">
+          <div class="cat-nameline">
+            <span class="cat-name">${esc(model.name || model.id)}</span>
+            ${added ? '<span class="cat-state"><span class="dot ok"></span>Added</span>' : ''}
+          </div>
+          <div class="cat-id">${esc(model.id)}</div>
+          <div class="cat-source">${esc(catalogSourceLabel(model.source))}</div>
+        </div>
+      </div>
+      ${desc}
+      ${tags ? `<div class="cat-tags">${tags}</div>` : ''}
+      <div class="cat-specs">
+        ${specs.map(([label, value]) => `<div class="cat-spec"><span>${esc(label)}</span><b title="${attr(value)}">${esc(value)}</b></div>`).join('')}
+      </div>
+      <div class="cat-foot">
+        <button type="button" class="minibtn" data-provider="${attr(providerName)}" data-model="${attr(model.id)}" onclick="viewCatalogModel(this.dataset.provider, this.dataset.model)">View details</button>
+        <div class="cat-actions">
+          ${added
+            ? `<button type="button" class="minibtn" data-provider="${attr(providerName)}" data-model="${attr(model.id)}" onclick="openConfiguredCatalogModel(this.dataset.provider, this.dataset.model)">Open model</button>`
+            : `<button type="button" class="minibtn primary" data-provider="${attr(providerName)}" data-model="${attr(model.id)}" onclick="addCatalogModel(this.dataset.provider, this.dataset.model)">Add model</button>`}
+        </div>
+      </div>
+    </article>`;
+  }
+  function viewCatalogModel(providerName, modelId) {
+    CATALOG_VIEW = { provider: providerName, modelId };
+    renderCatalogModal();
+  }
+  function closeCatalogModel() {
+    CATALOG_VIEW = null;
+    const root = $('modal-root');
+    if (root) root.innerHTML = '';
+    document.body.classList.remove('modal-open');
+  }
+  function renderCatalogModal() {
+    const root = $('modal-root');
+    if (!root) return;
+    if (!CATALOG_VIEW) {
+      root.innerHTML = '';
+      document.body.classList.remove('modal-open');
+      return;
+    }
+    const providerName = CATALOG_VIEW.provider;
+    const entry = providerCatalogEntry(providerName);
+    const model = entry && Array.isArray(entry.models)
+      ? entry.models.find((candidate) => candidate.id === CATALOG_VIEW.modelId)
+      : null;
+    if (!model) { closeCatalogModel(); return; }
+    const added = configuredForProviderModel(providerName, model.id);
+    const tiers = Array.isArray(model.effortTiers) ? model.effortTiers : [];
+    const caps = model.capabilities || {};
+    const fields = [];
+    fields.push(['Name', model.name || model.id]);
+    fields.push(['Model ID', model.id, 'mono']);
+    fields.push(['Provider', providerName]);
+    if (model.family) fields.push(['Family / vendor', model.family]);
+    if (model.contextWindow) fields.push(['Context window', fmtTokens(model.contextWindow), '', `${Number(model.contextWindow).toLocaleString()} tokens`]);
+    if (model.maxOutput) fields.push(['Max output', fmtTokens(model.maxOutput), '', `${Number(model.maxOutput).toLocaleString()} tokens`]);
+    fields.push(['Fast model', isFastCatalogModel(model) ? 'Yes' : 'No']);
+    fields.push(['Free model', model.free === true ? 'Yes' : 'No']);
+    fields.push(['Pricing', catalogPricingLabel(model)]);
+    if (model.canonicalId) fields.push(['Canonical ID', model.canonicalId, 'mono']);
+    fields.push(['Metadata source', catalogSourceLabel(model.source)]);
+    if (model.releaseDate) fields.push(['Released', model.releaseDate]);
+    if (model.lastUpdated) fields.push(['Last updated', model.lastUpdated]);
+    const fieldsHtml = fields.map(([label, value, cls, small]) => `<div class="md-field"><span>${esc(label)}</span><b${cls ? ` class="${cls}"` : ''}>${esc(value)}</b>${small ? `<small>${esc(small)}</small>` : ''}</div>`).join('');
+    const effortHtml = tiers.length
+      ? `<div class="effort-list">${tiers.map((tier) => `<span class="effort-chip${tier.id === model.effortDefault ? ' default' : ''}">${esc(tier.label || tier.id)}${tier.id === model.effortDefault ? '<em>default</em>' : ''}</span>`).join('')}</div>`
+      : `<div class="modal-note">${caps.reasoning ? 'Reasoning is exposed as an on/off toggle; no named effort levels.' : 'No reasoning effort levels are advertised.'}</div>`;
+    const capabilities = [
+      ['Tools', caps.tools === true],
+      ['Vision', caps.vision === true],
+      ['Reasoning', !!(caps.reasoning || tiers.length)],
+      ['Streaming', caps.streaming !== false],
+      ['Cache', caps.cache === true],
+    ];
+    const capsHtml = capabilities.map(([label, on]) => `<div class="cap-item${on ? '' : ' off'}"><span class="cap-check">${on ? '&#10003;' : '&ndash;'}</span>${esc(label)}</div>`).join('');
+    root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeCatalogModel()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="catalog-modal-title">
+        <div class="modal-head">
+          <span class="modal-icon cell">${modelIcon({ id: model.id, model: model.id, vendor: model.family, displayName: model.name })}</span>
+          <div class="modal-titles">
+            <div class="modal-eyebrow">Model details &middot; ${esc(providerName)}</div>
+            <h2 id="catalog-modal-title">${esc(model.name || model.id)}</h2>
+            <div class="modal-id">${esc(model.id)}</div>
+          </div>
+          <button type="button" class="modal-close" onclick="closeCatalogModel()" aria-label="Close">&#215;</button>
+        </div>
+        <div class="modal-tags">
+          ${catalogTags(model)}
+          ${added ? '<span class="modal-state"><span class="dot ok"></span>Added to models</span>' : ''}
+        </div>
+        ${model.description ? `<p class="modal-desc">${esc(model.description)}</p>` : ''}
+        <div class="md-grid">${fieldsHtml}</div>
+        <div class="modal-section"><div class="modal-label">Reasoning effort</div>${effortHtml}</div>
+        <div class="modal-section"><div class="modal-label">Capabilities</div><div class="cap-list">${capsHtml}</div></div>
+        <div class="modal-foot">
+          <button type="button" class="btn ghost" onclick="closeCatalogModel()">Close</button>
+          ${added
+            ? `<button type="button" class="btn" data-provider="${attr(providerName)}" data-model="${attr(model.id)}" onclick="openConfiguredCatalogModel(this.dataset.provider, this.dataset.model);closeCatalogModel()">Open model</button>`
+            : `<button type="button" class="btn primary" data-provider="${attr(providerName)}" data-model="${attr(model.id)}" onclick="addCatalogModel(this.dataset.provider, this.dataset.model);closeCatalogModel()">Add model</button>`}
+        </div>
+      </div>
+    </div>`;
+    document.body.classList.add('modal-open');
   }
   function renderProviderCatalog(name) {
     const entry = providerCatalogEntry(name);
@@ -1730,24 +1957,11 @@
     } else if (!models.length) {
       body = '<div class="lookup-note" style="padding:10px 0">No models were returned by the upstream API yet.</div>';
     } else {
-      body = `<div class="catalog-list">${models.map((model) => {
-        const added = configuredForProviderModel(name, model.id);
-        return `<div class="catalog-row">
-          <div class="c-main">
-            <div class="c-name">${esc(model.name || model.id)}</div>
-            <div class="c-id">${esc(model.id)}</div>
-            <div class="c-tags">${catalogTags(model)}</div>
-          </div>
-          <div class="c-meta">${esc(catalogModelSummary(model))}</div>
-          ${added
-            ? '<span class="tag">Added</span>'
-            : `<button class="btn" data-provider="${attr(name)}" data-model="${attr(model.id)}" onclick="addCatalogModel(this.dataset.provider, this.dataset.model)">Add</button>`}
-        </div>`;
-      }).join('')}</div>`;
+      body = `<div class="catalog-grid">${models.map((model) => catalogModelCard(name, model)).join('')}</div>`;
     }
     return `<div class="panel" style="margin-top:14px">
       <div class="panel-head"><h2>Available models</h2><span class="sub">Live from the provider API, enriched by models.dev</span><span class="spacer"></span>
-        <button class="btn" data-provider="${attr(name)}" onclick="syncProviderModels(this.dataset.provider)">Sync now</button>
+        <button class="minibtn" data-provider="${attr(name)}" onclick="syncProviderModels(this.dataset.provider)">Sync now</button>
       </div>
       <div class="panel-body">
         <div class="lookup-note" style="padding-top:10px">${esc(status)}${usedCount ? ` · ${usedCount} added here` : ''}</div>
@@ -2727,6 +2941,7 @@
     const meta = event.ctrlKey || event.metaKey;
     if (meta && event.key.toLowerCase() === 's') { event.preventDefault(); if (CFG) saveConfig(); }
     if (meta && event.key.toLowerCase() === 'k') { event.preventDefault(); $('global-search').focus(); }
+    if (event.key === 'Escape' && CATALOG_VIEW) { closeCatalogModel(); return; }
     if (event.key === 'Escape' && document.activeElement === $('global-search')) {
       $('global-search').value = ''; query = ''; renderBody(); $('global-search').blur();
     }

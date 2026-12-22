@@ -106,6 +106,7 @@ function describe(entry) {
   return {
     id: entry.id || '',
     name: entry.name || entry.id || '',
+    description: entry.description || '',
     family: entry.family || '',
     releaseDate: entry.release_date || entry.last_updated || '',
     lastUpdated: entry.last_updated || entry.release_date || '',
