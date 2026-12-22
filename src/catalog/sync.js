@@ -24,6 +24,45 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+const LAB_COLORS = {
+  openai: '#10a37f',
+  anthropic: '#d97757',
+  google: '#4285f4',
+  deepseek: '#4d6bfe',
+  zhipuai: '#2f6fed',
+  reflection: '#ff4f00',
+  minimax: '#e5487a',
+  moonshotai: '#4f6bed',
+  alibaba: '#ff6a00',
+  meta: '#0866ff',
+  xai: '#1f2937',
+  xiaomi: '#ff6900',
+  tencent: '#0052d9',
+  stepfun: '#7c5cff',
+  subquadratic: '#9333ea',
+  mistral: '#fa520f',
+  nvidia: '#76b900',
+  amazon: '#ff9900',
+  typesafe: '#3178c6',
+  meituan: '#d99a00',
+  thinkingmachines: '#111827',
+};
+const LAB_FALLBACK_COLORS = ['#e0473e', '#2f6fed', '#0e9f6e', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#ea580c'];
+
+function labColor(lab) {
+  const key = String(lab || '').toLowerCase();
+  if (LAB_COLORS[key]) return LAB_COLORS[key];
+  let hash = 0;
+  for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return LAB_FALLBACK_COLORS[hash % LAB_FALLBACK_COLORS.length];
+}
+
+function tintLogoSvg(svg, lab) {
+  if (!svg) return '';
+  const color = labColor(lab);
+  return String(svg).replace(/currentColor/gi, color);
+}
+
 function iso(ms) {
   return new Date(ms).toISOString();
 }
@@ -467,4 +506,6 @@ module.exports = {
   reconcileModels,
   findReplacement,
   baseModelKey,
+  labColor,
+  tintLogoSvg,
 };
