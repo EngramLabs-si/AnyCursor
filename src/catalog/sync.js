@@ -34,13 +34,14 @@ class CatalogStore {
     this.cacheDir = path.join(dataDir, 'cache');
     this.modelsDevFile = path.join(this.cacheDir, 'models-dev.json');
     this.providersFile = path.join(this.cacheDir, 'provider-models.json');
+    this.logoDir = path.join(this.cacheDir, 'logos');
     this.fetchImpl = options.fetchImpl || fetch;
     this.timeoutMs = options.timeoutMs || 15000;
     this.now = options.now || (() => Date.now());
     this.logger = options.logger || (() => {});
     this.modelsDev = readJson(this.modelsDevFile, { syncedAt: '', attemptedAt: '', error: '', data: null });
     const providers = readJson(this.providersFile, { providers: {}, lastRun: null });
-    if (providers && providers.version === 3 && providers.providers && typeof providers.providers === 'object') {
+    if (providers && providers.version === 4 && providers.providers && typeof providers.providers === 'object') {
       this.providers = providers.providers;
       this.lastRun = providers.lastRun ? providers.lastRun : null;
     } else {
@@ -69,7 +70,7 @@ class CatalogStore {
   saveProviders() {
     try {
       writeJson(this.providersFile, {
-        version: 3,
+        version: 4,
         providers: this.providers,
         lastRun: this.lastRun,
       });
@@ -148,6 +149,8 @@ class CatalogStore {
         return { ok: false, error: listed.error, entry };
       }
       const models = upstream.enrichProviderModels(listed.models, existing.data || this.modelsDev.data, key, provider);
+      const labs = [...new Set(models.map((model) => model.lab).filter(Boolean))];
+      await Promise.all(labs.map((lab) => this.fetchLogo(lab)));
       const entry = {
         syncedAt: iso(this.now()),
         attemptedAt,
@@ -194,6 +197,38 @@ class CatalogStore {
     delete this.providers[name];
     this.saveProviders();
     return true;
+  }
+
+  async fetchLogo(lab) {
+    if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(String(lab || ''))) return false;
+    const file = path.join(this.logoDir, `${lab}.svg`);
+    if (fs.existsSync(file)) return true;
+    try {
+      const res = await this.fetchImpl(`https://models.dev/logos/labs/${encodeURIComponent(lab)}.svg`, {
+        headers: { accept: 'image/svg+xml', 'user-agent': 'anycursor/0.7' },
+        redirect: 'error',
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (!res || !res.ok || typeof res.text !== 'function') return false;
+      const svg = await res.text();
+      if (!/<svg[\s>]/i.test(svg) || svg.length > 200000) return false;
+      fs.mkdirSync(this.logoDir, { recursive: true });
+      const temp = `${file}.${process.pid}.tmp`;
+      fs.writeFileSync(temp, svg, 'utf8');
+      fs.renameSync(temp, file);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  readLogo(lab) {
+    if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(String(lab || ''))) return null;
+    try {
+      return fs.readFileSync(path.join(this.logoDir, `${lab}.svg`), 'utf8');
+    } catch (_) {
+      return null;
+    }
   }
 
   status() {

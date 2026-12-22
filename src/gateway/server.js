@@ -1527,6 +1527,30 @@ function handleLocal(req, res) {
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return false;
 
+  if (pathname.startsWith('/api/catalog/logo/') && (req.method === 'GET' || req.method === 'HEAD')) {
+    if (!guard('read', 'dashboard')) return true;
+    let lab = '';
+    try {
+      lab = decodeURIComponent(pathname.slice('/api/catalog/logo/'.length)).replace(/\.svg$/i, '');
+    } catch (_) { /* invalid encoding */ }
+    const svg = lab ? catalogStore.readLogo(lab) : null;
+    if (!svg) {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('logo not found');
+      return true;
+    }
+    const body = Buffer.from(svg, 'utf8');
+    res.writeHead(200, {
+      'content-type': 'image/svg+xml; charset=utf-8',
+      'cache-control': 'public, max-age=86400',
+      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'",
+      'x-content-type-options': 'nosniff',
+      'content-length': body.length,
+    });
+    if (!headOnly) res.end(body); else res.end();
+    return true;
+  }
+
   if (pathname === '/api/models-dev/providers' && (req.method === 'GET' || req.method === 'HEAD')) {
     if (!guard('read', 'config')) return true;
     (async () => {

@@ -108,6 +108,7 @@ function describe(entry) {
     name: entry.name || entry.id || '',
     description: entry.description || '',
     family: entry.family || '',
+    canonicalId: entry.canonical_model_id || '',
     releaseDate: entry.release_date || entry.last_updated || '',
     lastUpdated: entry.last_updated || entry.release_date || '',
     contextWindow: Number(limit.context) || 0,

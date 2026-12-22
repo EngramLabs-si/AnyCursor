@@ -396,6 +396,9 @@
   }
   .cell .logo.brand { background: #fff; border-color: var(--line-2); }
   .cell .logo.brand svg { width: 16px; height: 16px; display: block; }
+  .cell .logo.logo-img img { width: 17px; height: 17px; object-fit: contain; display: block; }
+  .cat-icon .logo.logo-img img { width: 19px; height: 19px; object-fit: contain; display: block; }
+  .modal-icon .logo.logo-img img { width: 22px; height: 22px; object-fit: contain; display: block; }
   .cell .name { font-family: var(--display); font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cell .meta { margin-top: 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cell .grow { min-width: 0; }
@@ -1118,9 +1121,23 @@
     }
     return `<span class="logo">${esc(fallback)}</span>`;
   }
+  function catalogLabFor(providerName, modelId) {
+    if (!CFG || !CATALOG) return '';
+    const entry = (CATALOG.providers || {})[providerName];
+    if (!entry || !Array.isArray(entry.models) || !modelId) return '';
+    const wanted = String(modelId).toLowerCase();
+    const model = entry.models.find((candidate) => String(candidate.id || '').toLowerCase() === wanted);
+    return (model && model.lab) || '';
+  }
   function modelIcon(m) {
     const slug = brandFor([m.id, m.model, m.vendor, m.displayName].join(' '));
-    return brandIcon(slug, (m.displayName || m.id || '?').slice(0, 1));
+    const initial = (m.displayName || m.id || '?').slice(0, 1).toUpperCase();
+    if (slug) return brandIcon(slug, initial);
+    const lab = String(m.lab || catalogLabFor(m.provider, m.model || m.id) || '').toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    if (lab) {
+      return `<span class="logo brand logo-img"><img src="/api/catalog/logo/${encodeURIComponent(lab)}.svg" alt="" loading="lazy" data-fallback="${attr(initial)}" onerror="this.onerror=null;this.parentElement.classList.remove('logo-img');this.parentElement.textContent=this.dataset.fallback"></span>`;
+    }
+    return brandIcon(slug, initial);
   }
   function providerIcon(name, p) {
     const provider = p || {};
@@ -1970,7 +1987,7 @@
     const desc = model.description ? `<p class="cat-desc">${esc(model.description)}</p>` : '';
     return `<article class="cat-card${added ? ' added' : ''}">
       <div class="cat-head">
-        <span class="cat-icon">${modelIcon({ id: model.id, model: model.id, vendor: model.family, displayName: model.name })}</span>
+        <span class="cat-icon">${modelIcon({ id: model.id, model: model.id, vendor: model.family, displayName: model.name, lab: model.lab })}</span>
         <div class="cat-headtext">
           <div class="cat-nameline">
             <span class="cat-name">${esc(model.name || model.id)}</span>
@@ -2079,7 +2096,7 @@
     root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeCatalogModel()">
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="catalog-modal-title">
         <div class="modal-head">
-          <span class="modal-icon">${modelIcon({ id: model.id, model: model.id, vendor: model.family, displayName: model.name })}</span>
+          <span class="modal-icon">${modelIcon({ id: model.id, model: model.id, vendor: model.family, displayName: model.name, lab: model.lab })}</span>
           <div class="modal-titles">
             <div class="modal-eyebrow">Model details &middot; ${esc(providerName)}</div>
             <h2 id="catalog-modal-title">${esc(model.name || model.id)}</h2>

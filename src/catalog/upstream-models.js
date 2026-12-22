@@ -215,11 +215,16 @@ function mergeModelMeta(upstream, devMeta) {
   const source = [];
   if (upstream.name || upstream.contextWindow || upstream.maxOutput || (upstream.effortTiers || []).length) source.push('upstream');
   if (dev.name || dev.contextWindow || dev.maxOutput || (dev.effortTiers || []).length) source.push('models.dev');
+  const canonicalId = upstream.canonicalId || dev.canonicalId || '';
+  const lab = canonicalId.includes('/')
+    ? canonicalId.split('/')[0].toLowerCase().replace(/[^a-z0-9._-]/g, '')
+    : '';
   return {
     id: upstream.id,
     name,
     description: upstream.description || dev.description || '',
-    canonicalId: upstream.canonicalId || '',
+    canonicalId,
+    lab,
     family: upstream.family || dev.family || '',
     releaseDate: upstream.releaseDate || dev.releaseDate || '',
     lastUpdated: upstream.lastUpdated || dev.lastUpdated || '',
