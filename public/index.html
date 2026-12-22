@@ -1786,6 +1786,15 @@
     const wanted = String(modelId || '').toLowerCase();
     return (CFG.models || []).find((m) => m.provider === providerName && String(m.model || '').toLowerCase() === wanted) || null;
   }
+  function catalogDateLabel(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value || '');
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  function catalogSourceLabel(source) {
+    const parts = String(source || '').split('+').filter(Boolean);
+    return parts.map((part) => part === 'models.dev' ? 'models.dev' : part.charAt(0).toUpperCase() + part.slice(1)).join(' + ');
+  }
   function isFastCatalogModel(model) {
     if (!model) return false;
     if (model.fast === true) return true;
@@ -1901,8 +1910,8 @@
     fields.push(['Pricing', catalogPricingLabel(model)]);
     if (model.canonicalId) fields.push(['Canonical ID', model.canonicalId, 'mono']);
     fields.push(['Metadata source', catalogSourceLabel(model.source)]);
-    if (model.releaseDate) fields.push(['Released', model.releaseDate]);
-    if (model.lastUpdated) fields.push(['Last updated', model.lastUpdated]);
+    if (model.releaseDate) fields.push(['Released', catalogDateLabel(model.releaseDate)]);
+    if (model.lastUpdated) fields.push(['Last updated', catalogDateLabel(model.lastUpdated)]);
     const fieldsHtml = fields.map(([label, value, cls, small]) => `<div class="md-field"><span>${esc(label)}</span><b${cls ? ` class="${cls}"` : ''}>${esc(value)}</b>${small ? `<small>${esc(small)}</small>` : ''}</div>`).join('');
     const effortHtml = tiers.length
       ? `<div class="effort-list">${tiers.map((tier) => `<span class="effort-chip${tier.id === model.effortDefault ? ' default' : ''}">${esc(tier.label || tier.id)}${tier.id === model.effortDefault ? '<em>default</em>' : ''}</span>`).join('')}</div>`
