@@ -83,7 +83,7 @@ jobs:
           with open('/tmp/health.json') as handle:
               health = json.load(handle)
           assert health['ok'] is True, health
-          assert health['version'] == '0.7.9', health['version']
+          assert health['version'] == '0.7.10', health['version']
           assert health['privacy']['enabled'] is True, health['privacy']
           print('health assertions passed')
           PY
