@@ -9,7 +9,7 @@
  * Usage:
  *   node scripts/build-linux.js
  *   node scripts/build-linux.js --arch amd64,arm64 --packagers deb,rpm
- *   node scripts/build-linux.js --version 0.7.6 --node 24.22.2
+ *   node scripts/build-linux.js --version 0.7.7 --node 24.22.2
  *
  * Environment:
  *   NFPM=/path/to/nfpm              use an existing nFPM binary
