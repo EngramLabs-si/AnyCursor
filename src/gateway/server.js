@@ -1533,8 +1533,8 @@ function handleLocal(req, res) {
     try {
       lab = decodeURIComponent(pathname.slice('/api/catalog/logo/'.length)).replace(/\.svg$/i, '');
     } catch (_) { /* invalid encoding */ }
-    const rawSvg = lab ? catalogStore.readLogo(lab) : null;
-    const svg = rawSvg ? catalogSync.tintLogoSvg(rawSvg, lab) : null;
+    const icon = lab ? catalogStore.readIcon(lab) : null;
+    const svg = icon ? (icon.tinted ? catalogSync.tintLogoSvg(icon.svg, lab) : icon.svg) : null;
     if (!svg) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
       res.end('logo not found');

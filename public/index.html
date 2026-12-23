@@ -1166,13 +1166,13 @@
     return (model && model.lab) || '';
   }
   function modelIcon(m) {
-    const slug = brandFor([m.id, m.model, m.vendor, m.displayName].join(' '));
     const initial = (m.displayName || m.id || '?').slice(0, 1).toUpperCase();
-    if (slug) return brandIcon(slug, initial);
     const lab = String(m.lab || catalogLabFor(m.provider, m.model || m.id) || '').toLowerCase().replace(/[^a-z0-9._-]/g, '');
     if (lab) {
       return `<span class="logo brand logo-img"><img src="/api/catalog/logo/${encodeURIComponent(lab)}.svg" alt="" loading="lazy" data-fallback="${attr(initial)}" onerror="this.onerror=null;this.parentElement.classList.remove('logo-img');this.parentElement.textContent=this.dataset.fallback"></span>`;
     }
+    const slug = brandFor([m.id, m.model, m.vendor, m.displayName].join(' '));
+    if (slug) return brandIcon(slug, initial);
     return brandIcon(slug, initial);
   }
   function providerIcon(name, p) {

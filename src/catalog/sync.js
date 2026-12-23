@@ -48,6 +48,29 @@ const LAB_COLORS = {
   thinkingmachines: '#111827',
 };
 const LAB_FALLBACK_COLORS = ['#e0473e', '#2f6fed', '#0e9f6e', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#ea580c'];
+const LOBE_ICONS_VERSION = '1.107.0';
+// Real multi-color brand marks from the MIT-licensed @lobehub/icons set.
+const LAB_LOBE_ICONS = {
+  openai: 'openai',
+  anthropic: 'claude-color',
+  google: 'gemini-color',
+  deepseek: 'deepseek-color',
+  zhipuai: 'zhipu-color',
+  reflection: 'reflection-color',
+  minimax: 'minimax-color',
+  moonshotai: 'kimi-color',
+  alibaba: 'qwen-color',
+  meta: 'meta-color',
+  xai: 'xai',
+  xiaomi: 'xiaomimimo',
+  tencent: 'tencent-color',
+  stepfun: 'stepfun-color',
+  meituan: 'longcat-color',
+  mistral: 'mistral-color',
+  nvidia: 'nvidia-color',
+  amazon: 'bedrock-color',
+  typesafe: 'typesafeai',
+};
 
 function labColor(lab) {
   const key = String(lab || '').toLowerCase();
@@ -80,7 +103,7 @@ class CatalogStore {
     this.logger = options.logger || (() => {});
     this.modelsDev = readJson(this.modelsDevFile, { syncedAt: '', attemptedAt: '', error: '', data: null });
     const providers = readJson(this.providersFile, { providers: {}, lastRun: null });
-    if (providers && providers.version === 4 && providers.providers && typeof providers.providers === 'object') {
+    if (providers && providers.version === 5 && providers.providers && typeof providers.providers === 'object') {
       this.providers = providers.providers;
       this.lastRun = providers.lastRun ? providers.lastRun : null;
     } else {
@@ -109,7 +132,7 @@ class CatalogStore {
   saveProviders() {
     try {
       writeJson(this.providersFile, {
-        version: 4,
+        version: 5,
         providers: this.providers,
         lastRun: this.lastRun,
       });
@@ -240,6 +263,31 @@ class CatalogStore {
 
   async fetchLogo(lab) {
     if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(String(lab || ''))) return false;
+    const lobeFile = path.join(this.logoDir, `lobe-${lab}.svg`);
+    const lobeSlug = LAB_LOBE_ICONS[lab];
+    if (lobeSlug) {
+      if (fs.existsSync(lobeFile)) return true;
+      try {
+        const url = `https://unpkg.com/@lobehub/icons-static-svg@${LOBE_ICONS_VERSION}/icons/${lobeSlug}.svg`;
+        const res = await this.fetchImpl(url, {
+          headers: { accept: 'image/svg+xml', 'user-agent': 'anycursor/0.7' },
+          redirect: 'error',
+          signal: AbortSignal.timeout(this.timeoutMs),
+        });
+        if (res && res.ok && typeof res.text === 'function') {
+          const svg = await res.text();
+          if (/<svg[\s>]/i.test(svg) && svg.length <= 200000) {
+            fs.mkdirSync(this.logoDir, { recursive: true });
+            const temp = `${lobeFile}.${process.pid}.tmp`;
+            fs.writeFileSync(temp, svg, 'utf8');
+            fs.renameSync(temp, lobeFile);
+            return true;
+          }
+        }
+      } catch (_) {
+        // fall back to the tinted models.dev lab mark
+      }
+    }
     const file = path.join(this.logoDir, `${lab}.svg`);
     if (fs.existsSync(file)) return true;
     try {
@@ -268,6 +316,16 @@ class CatalogStore {
     } catch (_) {
       return null;
     }
+  }
+
+  readIcon(lab) {
+    if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(String(lab || ''))) return null;
+    try {
+      const svg = fs.readFileSync(path.join(this.logoDir, `lobe-${lab}.svg`), 'utf8');
+      if (/<svg[\s>]/i.test(svg)) return { svg, tinted: false };
+    } catch (_) { /* no color brand icon cached */ }
+    const fallback = this.readLogo(lab);
+    return fallback ? { svg: fallback, tinted: true } : null;
   }
 
   status() {
