@@ -1,8 +1,9 @@
 # Agent instructions — AnyCursor
 
 AnyCursor is a self-hosted model gateway and Grok Build (formerly Cursor) extension. The current
-release line is **0.6.0**, which adds Linux server packages on top of the
-Windows 0.5.x behaviour.
+release line is **0.7.14 “Pulse”** (Windows stable; Linux server packages alpha), adding live
+provider/model catalog sync, original multi-color model icons, deep-link dashboard routes, motion
+polish and compatibility fixes for Grok Build 3.35.
 
 ## Read order
 
@@ -61,12 +62,13 @@ root filesystem, and writes `.deb`/`.rpm` plus `dist/SHA256SUMS`.
 - **Keep the extension host quiet.** Do not use `"activationEvents": ["*"]` or a
   persistent polling timer. Use `onStartupFinished`, explicit `onCommand`
   events and window-focus refreshes; the watchdog owns gateway supervision.
-- **Grok Build 3.34+ needs the private-inference patch.** Grok Build 3.34.23
-  ignores `--test-backend-url`, so `scripts/patch-grok-build.js` writes
-  `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` and patches the
-  Molten engine and agent-host daemon; the hidden watchdog re-applies it after
-  every Grok Build update. Do not delete that script or move the routing back
-  to launch flags.
+- **Grok Build 3.34+ needs the private-inference patch.** Grok Build 3.34+ release
+  builds deprecate/ignore `--test-backend-url` and continue to rename or remove
+  bundled internals, so `scripts/patch-grok-build.js` writes
+  `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` and applies atomic,
+  reversible local patches to the Molten engine, agent-host daemon and desktop/glass
+  workbench with per-version backups; the hidden watchdog re-applies them after
+  changes. Do not delete that script or move 3.34+ routing back to launch flags.
 - Do not run `npm run package:extension` casually; it rewrites the VSIX and
   changes release artifacts.
 

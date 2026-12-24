@@ -44,17 +44,19 @@ Use that address in `config.json` so the gateway only listens on the tailnet:
 }
 ```
 
-Then on the client, either patch the Grok Build shortcut:
+Then on the client, point Grok Build at the remote gateway. Set `cursor.backendUrl` and `cursor.supervise: false` in the client config. On Grok Build 3.34+ the old `--test-backend-url` launch flag is deprecated and ignored; route through AnyCursor's private-inference config instead. The patcher writes the TOML from `gateway.host` and `gateway.port`, so set those to the remote address in the client config too, then run:
+
+```powershell
+node scripts/patch-grok-build.js --apply
+```
+
+and restart Grok Build. On Grok Build 3.33 and older, either patch the shortcut:
 
 ```powershell
 .\scripts\repair-shortcuts.ps1 -BackendUrl "http://100.101.102.103:43110"
 ```
 
-or launch Grok Build once with:
-
-```powershell
-Cursor.exe --test-backend-url http://100.101.102.103:43110
-```
+or launch Grok Build once with `Cursor.exe --test-backend-url http://100.101.102.103:43110`.
 
 Because the client is on the tailnet, the gateway treats it as a private client
 and does not require the dashboard token. MagicDNS works too:
@@ -187,7 +189,10 @@ On the client, in `config.json`:
 
 `supervise: false` tells the extension not to start a local gateway; it checks
 the remote one instead. If you do not install the extension, patch the shortcut
-or pass `--test-backend-url` yourself.
+or launch with `--test-backend-url` on Grok Build 3.33 and older; on Grok Build
+3.34+ set `gateway.host`/`gateway.port` to the remote gateway and run
+`node scripts/patch-grok-build.js --apply` to write the private-inference TOML
+and local compatibility setup, then restart Grok Build.
 
 ## Checklist
 

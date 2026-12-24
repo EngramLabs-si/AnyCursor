@@ -34,7 +34,7 @@ AnyCursor is a model gateway and Grok Build extension that lets you run **your o
 
 It is built for people who want their own models in Grok Build without opening a second app, changing their workflow, or giving up native Grok Build features.
 
-> **Formerly Cursor.** Grok Build is the rebranded Cursor desktop app. Paths, executables, config keys and launch flags still use `cursor` internally (`Cursor.exe`, `%LOCALAPPDATA%\Programs\cursor`, `cursorId`, `--test-backend-url`); this project uses them unchanged.
+> **Formerly Cursor.** Grok Build is the rebranded Cursor desktop app. Many internal names still use `cursor` (`Cursor.exe`, `%LOCALAPPDATA%\Programs\cursor`, `cursorId`), and AnyCursor keeps those names in paths and config for compatibility. Grok Build 3.34+ release builds deprecate and ignore the old `--test-backend-url` launch flag and continue to rename or remove bundled internals between releases, so AnyCursor no longer relies on that flag there: it routes 3.34+ builds through `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` plus a small, local, reversible compatibility setup with backups (`--restore` puts originals back). Older 3.x builds still use the shortcut flag.
 
 **Official repository:** [github.com/EngramLabs-si/AnyCursor](https://github.com/EngramLabs-si/AnyCursor) — the only canonical source for AnyCursor. Forks and mirrors are not affiliated with Engram Labs.
 
@@ -42,20 +42,20 @@ It is built for people who want their own models in Grok Build without opening a
 
 ## What is AnyCursor?
 
-AnyCursor is an open-source, self-hosted **model gateway** and **Grok Build extension** (Grok Build is the editor formerly named Cursor). It lets you run your own API keys and models through the editor's normal Agent/Edit experience while keeping native tools, MCP servers, subagents, approvals and history. The gateway handles model transport. Grok Build 3.34+ release builds no longer accept `--test-backend-url`, so AnyCursor configures the editor's private-inference path locally and reversibly (originals are backed up first; `--restore` puts them back).
+AnyCursor is an open-source, self-hosted **model gateway** and **Grok Build extension** (Grok Build is the editor formerly named Cursor). It lets you run your own API keys and models through the editor's normal Agent/Edit experience while keeping native tools, MCP servers, subagents, approvals and history. The gateway handles model transport. Grok Build 3.34+ release builds deprecate and ignore `--test-backend-url`, and later builds keep renaming or removing bundled internals, so AnyCursor configures the editor's private-inference path locally and reversibly (originals are backed up first; `--restore` puts them back).
 
 | Fact | Value |
 | --- | --- |
 | Project | AnyCursor, by Engram Labs |
-| Version | 0.7.13 "Pulse" (Windows stable; Linux server packages alpha) |
+| Version | 0.7.14 "Pulse" (Windows stable; Linux server packages alpha) |
 | Category | BYOK model gateway, AI proxy, editor extension |
 | Works with | Grok Build (formerly Cursor) 3.x |
-| Platforms | Windows 10/11 (stable); Linux server packages 0.7.13 (alpha) |
+| Platforms | Windows 10/11 (stable); Linux server packages 0.7.14 (alpha) |
 | License | MIT |
 | Official source | https://github.com/EngramLabs-si/AnyCursor |
 | Not affiliated with | xAI, Grok Build, Cursor or Anysphere |
 
-## What's new in 0.7.13 "Pulse"
+## What's new in 0.7.14 "Pulse"
 
 - **Live provider model lists.** Add a provider API key and AnyCursor asks the upstream API which models that key can use — including paid and plan-specific models — then shows them on the provider page with one-click Add. OpenAI-compatible, Anthropic and Google listing endpoints are supported; Azure OpenAI and Bedrock keep using manual models and models.dev enrichment.
 - **Background catalog sync.** Provider lists and models.dev are cached under the gateway data directory and refreshed in the background every 6 hours by default (`catalog.syncIntervalHours`). `Sync now` and `Sync all` are available in the dashboard.
@@ -118,8 +118,8 @@ The installer:
 3. installs the extension with the Grok Build CLI
 4. registers the **AnyCursor Gateway Watchdog**, a per-user task that supervises the gateway (restarts it within seconds)
 5. registers a login pre-warm task, or falls back to a hidden Startup entry
-6. patches Grok Build shortcuts with the local backend flag
-7. the hidden watchdog also repairs shortcuts and detects a Grok Build process that bypassed the gateway
+6. configures Grok Build routing: older 3.x shortcuts get the local backend flag, while Grok Build 3.34+ gets the private-inference TOML and the local, reversible compatibility setup
+7. the hidden watchdog re-applies the compatibility setup when bundled files or config change, repairs older shortcut flags, and detects a Grok Build process that is running without a supported route
 8. waits for the gateway health endpoint
 
 Admin variant, one UAC prompt:
@@ -148,11 +148,11 @@ With both left empty, AnyCursor handles routing and native tools, MCP servers, s
 
 If you do configure a Grok Build key or override URL, Grok Build can refuse first-party models with "This model does not support custom API keys". That is Grok Build's key mode, not an AnyCursor error. Configure providers and models in the AnyCursor dashboard instead; the two paths are independent.
 
-Manual routing, only if you skip shortcut patching: on Grok Build 3.33 and older launch it with `--test-backend-url http://127.0.0.1:43110`, or run **AnyCursor: Repair Grok Build Shortcuts**. On 3.34 and newer that flag is ignored; the private-inference config below is what routes requests.
+Manual routing, only if you skip shortcut patching: on Grok Build 3.33 and older launch it with `--test-backend-url http://127.0.0.1:43110`, or run **AnyCursor: Repair Grok Build Shortcuts**. On 3.34 and newer that flag is deprecated and ignored in release builds (and the surrounding internals change between releases); configure the private-inference path below and run `node scripts/patch-grok-build.js --apply` instead.
 
-## Linux (0.7.13 "Pulse")
+## Linux (0.7.14 "Pulse")
 
-> **Linux 0.7.13 is an alpha / R&D build, not a finished release.**
+> **Linux 0.7.14 is an alpha / R&D build, not a finished release.**
 >
 > Linux support is **not fully tested or developed perfectly yet**. It is under
 > active development by the **Engram Labs R&D Department**. We will publish a
@@ -162,7 +162,7 @@ Manual routing, only if you skip shortcut patching: on Grok Build 3.33 and older
 > own Linux environment — the DIY route is intentional. The Windows release is
 > the current stable path.
 
-AnyCursor 0.7.13 "Pulse" adds native Linux **server** packages (alpha). The package runs
+AnyCursor 0.7.14 "Pulse" adds native Linux **server** packages (alpha). The package runs
 the gateway under systemd and bundles Node.js 24 LTS, so the host does not need
 a system Node upgrade or NodeSource repository.
 
@@ -175,13 +175,13 @@ treat the table as the target until the release notes say it is verified.
 
 ```bash
 # Debian / Ubuntu
-sudo apt install ./anycursor_0.7.13-1_amd64.deb
+sudo apt install ./anycursor_0.7.14-1_amd64.deb
 
 # AlmaLinux / Rocky Linux / Fedora
-sudo dnf install ./anycursor-0.7.13-1.x86_64.rpm
+sudo dnf install ./anycursor-0.7.14-1.x86_64.rpm
 
 # Arch Linux (alpha, untested)
-sudo pacman -U ./anycursor-0.7.13-1-x86_64.pkg.tar.zst
+sudo pacman -U ./anycursor-0.7.14-1-x86_64.pkg.tar.zst
 ```
 
 The package creates the unprivileged `anycursor` service user, binds to
@@ -204,7 +204,7 @@ refuses to start. Tailscale, an SSH tunnel or Caddy + TLS are the supported
 paths.
 
 Full guide: [deploy/linux/README.md](deploy/linux/README.md). Linux desktop
-integration for Grok Build itself is planned for 0.6.1.
+integration for Grok Build itself is planned for a later release.
 
 Build packages locally with:
 
@@ -378,7 +378,7 @@ npm run install:windows:admin
 npm run uninstall:windows
 ```
 
-Uninstall removes the extension, the watchdog and login/Startup prewarm, and the shortcut flag. Your config and logs stay in `%LOCALAPPDATA%\AnyCursor` unless you pass `-RemoveData`.
+Uninstall removes the extension, the watchdog and login/Startup prewarm, and the shortcut flag. Your config and logs stay in `%LOCALAPPDATA%\AnyCursor` unless you pass `-RemoveData`. Run `node scripts/patch-grok-build.js --restore` separately if you applied the local compatibility setup and want the original Grok Build files back.
 
 Shortcut backups live in:
 
@@ -411,15 +411,15 @@ Open an IDE window when you want the status bar item, `AnyCursor: Doctor`, or th
 
 ### About `--test-backend-url`
 
-`--test-backend-url` is Grok Build's own internal switch for pointing the desktop app at another backend. Up to 3.33 it worked in release builds; **3.34 and newer deprecate it outside development builds** — 3.34.23 ignores it and logs `Ignoring '--test-backend-url': it works only in development builds.` AnyCursor keeps the flag only for older 3.x shortcuts; from 3.34 on the gateway is reached through Grok Build's private-inference transport instead (see below).
+`--test-backend-url` is Grok Build's old internal switch for pointing the desktop app at another backend. Up to 3.33 it worked in release builds. **Grok Build 3.34 and newer deprecate and ignore it in release builds** (3.34.23 logs `Ignoring '--test-backend-url': it works only in development builds.`), and newer builds have continued renaming or removing bundled internals. AnyCursor keeps the flag only for older 3.x shortcuts; on 3.34+ it does not depend on the flag and uses Grok Build's private-inference transport instead (see below).
 
 ### Grok Build 3.34 and the private-inference path
 
-From 3.34 Grok Build can talk to an OpenAI-compatible endpoint without the launch flag. AnyCursor writes that endpoint as a private-inference config and applies a small, reversible client patch so the release build accepts it:
+From 3.34 Grok Build can talk to an OpenAI-compatible endpoint through private inference without the launch flag. AnyCursor writes that endpoint as a private-inference config and applies a small, local, reversible compatibility setup so the release build accepts it:
 
 - `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml` lists the gateway (`/v1`, `responses` backend) and every enabled AnyCursor model with the dashboard's context window, long-context threshold, output limit, vision flag and reasoning effort tiers. Those fields become the model's Context and Reasoning switches in the picker and the per-model details.
-- `scripts/patch-grok-build.js` adjusts the Molten engine (`molten\dist\engine\engine.cjs`), the agent-host daemon (`...\cursor-agent-host\...\daemon.cjs`) and the workbench focus helper (`out\vs\workbench\workbench.desktop.main.js` and `workbench.glass.main.js`). The engine change lets it use the configured private-inference endpoint, includes the AnyCursor models in the picker alongside Grok Build's native ones, and admits runs locally. The workbench change guards the F6 / Shift+F6 part-focus probe when the horizontal layout has no registered activity bar, so it skips the missing part instead of throwing `Unknown part workbench.parts.activitybar`. It is a local, reversible compatibility setup: originals are backed up before the first write, `--restore` puts them back, and `--check` reports what is applied. The desktop workbench's checksum entry in `product.json` is kept in step with the file on disk, so Grok Build's installation-integrity checks pass; the other checksum-listed workbench/extension-host files stay stock.
-- Every patched file is copied to `%LOCALAPPDATA%\AnyCursor\backups\grok-build\` before the first write. `--restore` puts the originals back (or, when a file was patched before the backup existed, reverses the patch set in place). `--check` reports what is applied.
+- `scripts/patch-grok-build.js` adjusts the Molten engine (`molten\dist\engine\engine.cjs`), the agent-host daemon (`...\cursor-agent-host\...\daemon.cjs`) and the desktop/glass workbench (`out\vs\workbench\workbench.desktop.main.js` and `workbench.glass.main.js`). The engine and daemon changes let private inference use the configured endpoint, include AnyCursor models in the catalog and admit runs locally. The workbench changes enable and merge the AnyCursor catalog in the newer model picker (3.35.11) and guard the F6 / Shift+F6 part-focus probe when the horizontal layout has no registered activity bar, so it skips the missing part instead of throwing `Unknown part workbench.parts.activitybar`. It is a local, reversible compatibility setup: originals are backed up before the first write, `--restore` puts them back, and `--check` reports what is applied. The desktop workbench's checksum entry in `product.json` is kept in step with the file on disk, so Grok Build's installation-integrity checks pass; the other checksum-listed workbench/extension-host files stay stock.
+- Every patched file is copied to `%LOCALAPPDATA%\AnyCursor\backups\grok-build\<version>\` before the first write. `--restore` puts the originals back (or, when a file was patched before the backup existed, reverses the patch set in place). `--check` reports what is applied, and a drifted Grok Build build is reported instead of partially patched.
 
 Run it yourself at any time:
 
@@ -435,10 +435,10 @@ A patched engine is loaded the next time Grok Build starts. If Grok Build is upd
 
 Grok Build updates itself several times a week. AnyCursor is built so an update cannot quietly break it:
 
-- **Small, reversible client patch.** From 3.34 AnyCursor patches the bundled JavaScript files described above (the Molten engine, agent-host daemon and the workbench focus helper) and keeps the desktop workbench checksum in `product.json` aligned. Nothing else is touched: not `Cursor.exe`, not `app.asar`, not the installed extension. Originals are backed up first and restored with `--restore`.
-- **Watchdog re-applies it.** The hidden **AnyCursor Gateway Watchdog** checks every minute. When Grok Build's engine, daemon or workbench files change (an update), it re-runs the patch script, and it keeps the private-inference TOML in step with the AnyCursor models. If it cannot patch a new build it logs it in `%LOCALAPPDATA%\AnyCursor\logs\shortcut-guard.log`.
-- **Shortcut guard.** The same watchdog repairs Desktop, Start Menu and taskbar shortcuts when Grok Build's version changes or a shortcut loses the flag. With the private-inference config installed it does not warn about a missing flag: 3.34 does not need one. The check runs inside the watchdog's windowless executable, so no console window appears.
-- **One assumption.** The private-inference transport and the patched files are Grok Build internals, not a public API. A future build can move them; the script then refuses that patch and says so instead of pretending to work.
+- **Small, reversible client patch.** From 3.34 AnyCursor patches the bundled JavaScript files described above (the Molten engine, agent-host daemon and desktop/glass workbench) and keeps the desktop workbench checksum in `product.json` aligned. Nothing else is touched: not `Cursor.exe`, not `app.asar`, not the installed extension. Originals are backed up per Grok Build version first and restored with `--restore`; each file is patched atomically and a drifted build is reported instead of writing a broken bundle.
+- **Watchdog re-applies it.** The hidden **AnyCursor Gateway Watchdog** checks every minute. When Grok Build's engine, daemon or workbench files change (an update), or when the AnyCursor config changes, it re-runs the patch script and keeps the private-inference TOML in step with the AnyCursor models. If it cannot patch a new build it logs it in `%LOCALAPPDATA%\AnyCursor\logs\shortcut-guard.log`.
+- **Shortcut guard.** The same watchdog repairs Desktop, Start Menu and taskbar shortcuts when Grok Build's version changes or a shortcut loses the flag. With the private-inference config installed it does not warn about a missing flag: 3.34+ does not use one. The check runs inside the watchdog's windowless executable, so no console window appears.
+- **One assumption.** The private-inference transport and bundled workbench files are Grok Build internals, not a public API, and Grok Build keeps renaming or removing them. A future build can move them; the script then refuses that patch and reports the unmatched anchor instead of pretending to work.
 
 Telemetry is blocked at the gateway by default:
 
@@ -532,7 +532,7 @@ That message comes from Grok Build, not AnyCursor, and it means its private-infe
 
 ### Context usage chart is empty for AnyCursor models
 
-Update to 0.7.13 and restart Grok Build. Earlier builds left the Context Usage tray empty for BYOK turns; current releases advertise the model's context and output limits from the dashboard and fill the tray (for example `1% Full` with the token estimate). If it is still empty, run `node scripts/patch-grok-build.js --check` and confirm the gateway and extension are the 0.7.13 versions.
+Update to 0.7.14 and restart Grok Build. Earlier builds left the Context Usage tray empty for BYOK turns; current releases advertise the model's context and output limits from the dashboard and fill the tray (for example `1% Full` with the token estimate). If it is still empty, run `node scripts/patch-grok-build.js --check` and confirm the gateway and extension are the 0.7.14 versions.
 
 ### Grok Build refuses a native model ("does not support custom API keys")
 
@@ -656,11 +656,11 @@ cd AnyCursor
 npm run install:windows
 ```
 
-The installer seeds `%LOCALAPPDATA%\AnyCursor\config.json`, builds and installs the extension, registers the gateway watchdog, points older Grok Build shortcuts at the local gateway and configures Grok Build 3.34+ through the private-inference config.
+The installer seeds `%LOCALAPPDATA%\AnyCursor\config.json`, builds and installs the extension, registers the gateway watchdog, points older (3.33 and earlier) Grok Build shortcuts at the local gateway, and configures Grok Build 3.34+ through the private-inference TOML and local reversible compatibility setup.
 
 ### Does AnyCursor support Linux?
 
-AnyCursor 0.7.13 "Pulse" ships Linux **server** packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on `x86_64`. The package runs the gateway under systemd and bundles Node.js. Linux desktop integration is planned for a later release. See [deploy/linux/README.md](deploy/linux/README.md).
+AnyCursor 0.7.14 "Pulse" ships Linux **server** packages as an alpha for Ubuntu, Debian, AlmaLinux, Rocky Linux, Fedora and Arch Linux on `x86_64`. The package runs the gateway under systemd and bundles Node.js. Linux desktop integration is planned for a later release. See [deploy/linux/README.md](deploy/linux/README.md).
 
 ### Does AnyCursor work with native tools, MCP servers and subagents?
 

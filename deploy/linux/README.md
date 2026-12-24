@@ -1,6 +1,6 @@
 # AnyCursor on Linux
 
-Status: **0.7.13-alpha / R&D build — not fully tested or polished.**
+Status: **0.7.14-alpha / R&D build — not fully tested or polished.**
 
 Linux support is under active development by the **Engram Labs R&D
 Department**. The gateway packages build and the bundled Node 24 runtime has
@@ -13,11 +13,11 @@ repository and port, build or improve AnyCursor for your own Linux setup. The
 table below is the target support claim, not a statement that every cell has
 passed.
 
-AnyCursor 0.7.13 ships the gateway as a native Linux service. This package is the
+AnyCursor 0.7.14 ships the gateway as a native Linux service. This package is the
 **server** side: it runs the gateway under systemd and can be reached from
 Grok Build on another machine over a private network, SSH tunnel or TLS proxy.
 
-Linux desktop integration for Grok Build itself is planned for **0.6.1**. The
+Linux desktop integration for Grok Build itself is planned for a later release. The
 existing Windows client instructions still apply to Grok Build on Windows.
 
 ## Supported distributions
@@ -42,13 +42,13 @@ Direct packages from the GitHub Release (SHA256SUMS is published alongside):
 
 ```bash
 # Debian / Ubuntu
-sudo apt install ./anycursor_0.7.13-1_amd64.deb
+sudo apt install ./anycursor_0.7.14-1_amd64.deb
 
 # AlmaLinux / Rocky / Fedora
-sudo dnf install ./anycursor-0.7.13-1.x86_64.rpm
+sudo dnf install ./anycursor-0.7.14-1.x86_64.rpm
 
 # Arch Linux (alpha, untested)
-sudo pacman -U ./anycursor-0.7.13-1-x86_64.pkg.tar.zst
+sudo pacman -U ./anycursor-0.7.14-1-x86_64.pkg.tar.zst
 ```
 
 GPG signing will be added when the release key is configured. Do not treat an
@@ -157,9 +157,9 @@ is the `anycursor` user, file permissions and full-disk encryption.
 Install the newer package over the old one:
 
 ```bash
-sudo apt install ./anycursor_0.6.1_amd64.deb
+sudo apt install ./anycursor_0.7.14-1_amd64.deb
 # or
-sudo dnf upgrade ./anycursor-0.6.1-1.x86_64.rpm
+sudo dnf upgrade ./anycursor-0.7.14-1.x86_64.rpm
 ```
 
 `/etc/anycursor` and `/var/lib/anycursor` are preserved. The post-install script
@@ -210,7 +210,8 @@ node scripts/build-linux.js --arch amd64 --packagers deb,rpm
 
 The script downloads the official Node.js Linux binary and nFPM, verifies their
 checksums, stages the root filesystem and writes artifacts to `dist/`. It works
-on Windows, macOS and Linux. CI builds `amd64` and `arm64`.
+on Windows, macOS and Linux. The parked package workflow defines `amd64` and
+`arm64`; local builds default to `amd64` until real-host validation is complete.
 
 ## Troubleshooting
 

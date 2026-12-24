@@ -1,6 +1,6 @@
 # AnyCursor
 
-<img src="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/extension/assets/banner.png?v=0.3.9" alt="AnyCursor" height="56">
+<img src="https://raw.githubusercontent.com/EngramLabs-si/AnyCursor/main/extension/assets/banner.png?v=0.7.13" alt="AnyCursor" height="56">
 
 Use your own models inside Grok Build (formerly Cursor) — with Grok Build's native Agent, tools, MCP,
 subagents and approvals.
@@ -8,6 +8,13 @@ subagents and approvals.
 This extension supervises the local AnyCursor gateway that makes that possible.
 It is not a second app: you open Grok Build the normal way and switch between
 Grok Build's own models and your BYOK models in the native model picker.
+
+Grok Build 3.34+ release builds deprecate and ignore the old
+`--test-backend-url` launch flag and keep changing bundled internals. AnyCursor
+routes those builds through `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml`
+and a small, local, reversible compatibility setup with backups
+(`node scripts/patch-grok-build.js --restore` restores the originals). Older 3.x
+builds still use the shortcut flag.
 
 > Grok Build's default Agent Window does not load third-party extensions, so this
 > extension activates in an IDE window (`Cursor.exe --classic`). Your models keep
@@ -35,7 +42,7 @@ Grok Build's own models and your BYOK models in the native model picker.
 | `AnyCursor: Open Configuration File` | Opens the JSON config in Grok Build |
 | `AnyCursor: Doctor` | Config path, gateway status, health, models and warnings |
 | `AnyCursor: Start Gateway` | Forces a start attempt |
-| `AnyCursor: Repair Grok Build Shortcuts` | Points Desktop/Start Menu/Taskbar shortcuts at the local backend, keeping `*.lnk.anycursor.bak` backups |
+| `AnyCursor: Repair Grok Build Shortcuts` | Points older (3.33 and earlier) Grok Build shortcuts at the local backend, keeping `*.lnk.anycursor.bak` backups |
 
 ## Dashboard
 

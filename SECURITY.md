@@ -126,37 +126,39 @@ only behind another network control you trust.
 ## Client updates, compatibility and telemetry
 
 AnyCursor does not redistribute Grok Build or ship modified Grok Build code.
-Grok Build 3.33 and older are routed with a launch flag (`--test-backend-url`)
+Older Grok Build 3.33 and earlier are routed with a launch flag (`--test-backend-url`)
 on ordinary user shortcuts plus an external gateway supervised by a per-user
-task. **Grok Build 3.34 and newer ignore that flag in release builds**, so
-AnyCursor writes `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml`
+task. **Grok Build 3.34 and newer deprecate and ignore that flag in release
+builds**, and later builds keep renaming or removing bundled internals. AnyCursor
+therefore writes `%LOCALAPPDATA%\AnyCursor\grok-build-private-inference.toml`
 from the dashboard models and applies a small, local, reversible compatibility
-setup to the Molten engine, the agent-host daemon, and the workbench focus
-helper (`out\vs\workbench\workbench.desktop.main.js` and
-`workbench.glass.main.js`). The desktop workbench's checksum entry in
-`product.json` is kept in step with the file on disk, so its
+setup to the Molten engine, the agent-host daemon, and the desktop/glass
+workbench (`out\vs\workbench\workbench.desktop.main.js` and
+`workbench.glass.main.js`). The workbench changes enable and merge the AnyCursor
+catalog in the newer model picker and guard the F6 / Shift+F6 part-focus probe
+against a missing horizontal activity bar. The desktop workbench's checksum
+entry in `product.json` is kept in step with the file on disk, so its
 installation-integrity checks pass; the other five checksum-listed
-workbench/extension-host files stay stock. The workbench change only guards the
-F6 / Shift+F6 part-focus probe against a missing horizontal activity bar.
+workbench/extension-host files stay stock.
 
 Every file touched by the compatibility script is copied to
-`%LOCALAPPDATA%\AnyCursor\backups\grok-build\` before the first write;
-`node scripts/patch-grok-build.js --restore` restores the originals and
-`--check` reports what is applied. A Grok Build update replaces its own files;
-the compatibility script checks its anchors and reports drift instead of
-writing a broken file.
+`%LOCALAPPDATA%\AnyCursor\backups\grok-build\<version>\` before the first write;
+files are patched atomically, `node scripts/patch-grok-build.js --restore`
+restores the originals and `--check` reports what is applied. A Grok Build
+update replaces its own files; the compatibility script checks its anchors and
+reports drift instead of writing a broken file.
 
 **Watchdog.** The hidden Gateway Watchdog checks every minute. It:
 
 1. re-applies the shortcut flag when an older Grok Build's version changes or
    a shortcut loses it;
 2. on Grok Build 3.34+ re-applies the compatibility script when the engine,
-   daemon or workbench files change and keeps the private-inference TOML in
-   step with the dashboard models;
+   daemon, workbench files or AnyCursor config change, and keeps the
+   private-inference TOML in step with the dashboard models;
 3. records client routing (`private-inference`, `launch-flag` or `none`) in
    `/api/status` and the dashboard;
 4. surfaces warnings for a client that is running without a supported route
-   (older builds only; 3.34+ does not need the flag).
+   (legacy shortcut builds only; 3.34+ does not use the flag).
 
 A running process cannot be fixed in place; the alert says to restart Grok
 Build.
@@ -182,19 +184,20 @@ Grok Build accounts or tokens, and do not use the gateway to serve Grok Build's 
 models to other people. Use AnyCursor in line with the terms of the services you
 connect to.
 
-**Residual risk.** `--test-backend-url` is deprecated for Grok Build 3.34+, and
-the private-inference path and bundled workbench files are Grok Build internals, not a
-public API. A future build can change them; the compatibility script then refuses
-that patch and logs the unmatched anchor instead of pretending to work. Check
-`node scripts/patch-grok-build.js --check` and the release notes before upgrading
-Grok Build.
+**Residual risk.** `--test-backend-url` is deprecated and ignored for Grok Build
+3.34+ (and newer builds may remove it or related code entirely), and the
+private-inference path and bundled workbench files are Grok Build internals, not
+a public API. Later builds can rename or remove them; the compatibility script
+then refuses that patch and logs the unmatched anchor instead of pretending to
+work. Check `node scripts/patch-grok-build.js --check` and the release notes
+before upgrading Grok Build.
 
 ## Out of scope
 
 - a compromised host, root/admin account or malware inside the trust boundary;
 - anyone who can read `host.key` or the owner token;
 - Grok Build's own backend, account decisions and client updates beyond the local
-  compatibility setup and launch flag; telemetry that traverses the gateway is
+  compatibility setup and legacy launch flag; telemetry that traverses the gateway is
   blocked, but direct endpoints and Grok Build's fraud systems are not controlled
   here;
 - provider-side logging, retention and abuse policies;
@@ -212,8 +215,9 @@ Grok Build.
 - [ ] Keep Node.js and AnyCursor updated.
 - [ ] Leave `privacy.blockTelemetry` on unless you are debugging a Grok Build
       client issue.
-- [ ] After a Grok Build update, check the dashboard for a "Grok Build is running
-      without the AnyCursor backend" warning.
+- [ ] After a Grok Build update, check the dashboard for routing and compatibility
+      status, and run `node scripts/patch-grok-build.js --check`; newer builds may
+      change internals, and restart Grok Build after patching.
 - [ ] On Linux, keep `/etc/anycursor` and `/var/lib/anycursor` owned by
       `anycursor`, with full-disk encryption enabled.
 - [ ] On Linux, set `ANY_CURSOR_ACCESS_TOKEN` before binding to a non-loopback
