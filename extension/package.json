@@ -2,7 +2,7 @@
   "name": "anycursor",
   "displayName": "AnyCursor",
   "description": "Bring your own BYOK models into Grok Build's native Agent, tools, MCP, subagents and approvals through a self-hosted gateway.",
-  "version": "0.7.12",
+  "version": "0.7.13",
   "publisher": "anycursor",
   "license": "MIT",
   "icon": "assets/icon.png",

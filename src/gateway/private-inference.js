@@ -40,6 +40,11 @@ function readJson(req, limit = 32 * 1024 * 1024) {
   });
 }
 
+function logFailure(context, error) {
+  const detail = error && error.stack ? error.stack : String(error);
+  console.error(`[anycursor:v1] ${context}: ${detail}`);
+}
+
 function sendJson(res, status, value) {
   const body = Buffer.from(JSON.stringify(value), 'utf8');
   res.writeHead(status, {
@@ -352,10 +357,10 @@ async function handleResponses(req, res, ctx) {
     sse(res, 'response.completed', { type: 'response.completed', response: responseObject(responseId, model.id, output, usage) });
     res.end();
   } catch (error) {
-    const message = String(error && error.message ? error.message : error);
+    logFailure('responses stream failed', error);
     sse(res, 'response.failed', {
       type: 'response.failed',
-      response: { ...responseObject(responseId, model.id, [], usage, 'failed'), error: { code: 'server_error', message } },
+      response: { ...responseObject(responseId, model.id, [], usage, 'failed'), error: { code: 'server_error', message: 'internal server error' } },
     });
     res.end();
   }
@@ -437,7 +442,8 @@ async function handleChatCompletions(req, res, ctx) {
     chunk({}, toolCalls.length ? 'tool_calls' : 'stop');
     res.end();
   } catch (error) {
-    sse(res, null, { error: { message: String(error && error.message ? error.message : error), type: 'server_error' } });
+    logFailure('chat completions stream failed', error);
+    sse(res, null, { error: { message: 'internal server error', type: 'server_error' } });
     res.end();
   }
   void text;
@@ -459,8 +465,11 @@ async function handle(req, res, ctx) {
     }
     sendJson(res, 404, { error: { message: `unknown endpoint: ${req.method} ${ctx.pathname}`, type: 'invalid_request_error' } });
   } catch (error) {
+    const status = error && error.status === 413 ? 413 : (error && error.status === 400 ? 400 : 500);
+    const message = status === 413 ? 'request body too large' : (status === 400 ? 'invalid request body' : 'internal server error');
+    if (status >= 500) logFailure('request failed', error);
     if (!res.headersSent) {
-      sendJson(res, error && error.status ? error.status : 500, { error: { message: String(error && error.message ? error.message : error), type: 'server_error' } });
+      sendJson(res, status, { error: { message, type: status >= 500 ? 'server_error' : 'invalid_request_error' } });
     } else {
       try { res.end(); } catch (_) { /* ignore */ }
     }
