@@ -274,8 +274,8 @@ const PATCHES = [
   {
     id: 'engine-inference-membership',
     file: ENGINE,
-    marker: /t=new Set,[A-Za-z_$][\w$]*="forced",s=!0,/,
-    pattern: /(t=new Set,)([A-Za-z_$][\w$]*)="unknown"(,s=!0,)/,
+    marker: /new Set,[A-Za-z_$][\w$]*="forced",s=!0,/,
+    pattern: /(new Set,)([A-Za-z_$][\w$]*)="unknown"(,s=!0,)/,
     to: '$1$2="forced"$3',
   },
   {
@@ -296,15 +296,15 @@ const PATCHES = [
     id: 'engine-models-rpc',
     file: ENGINE,
     marker: 'models:{trust:"window",run:()=>globalThis.__anycursorModels?',
-    from: 'models:{trust:"window",run:()=>u.read()},',
-    to: 'models:{trust:"window",run:()=>globalThis.__anycursorModels?globalThis.__anycursorModels(u,false):u.read()},',
+    pattern: /models:\{trust:"window",run:\(\)=>([A-Za-z_$][\w$]*)\.read\(\)\}/,
+    to: 'models:{trust:"window",run:()=>globalThis.__anycursorModels?globalThis.__anycursorModels($1,false):$1.read()}',
   },
   {
     id: 'engine-refresh-models-rpc',
     file: ENGINE,
     marker: 'refreshModels:{trust:"window",run:()=>globalThis.__anycursorModels?',
-    from: 'refreshModels:{trust:"window",run:()=>u.refresh()},',
-    to: 'refreshModels:{trust:"window",run:()=>globalThis.__anycursorModels?globalThis.__anycursorModels(u,true):u.refresh()},',
+    pattern: /refreshModels:\{trust:"window",run:\(\)=>([A-Za-z_$][\w$]*)\.refresh\(\)\}/,
+    to: 'refreshModels:{trust:"window",run:()=>globalThis.__anycursorModels?globalThis.__anycursorModels($1,true):$1.refresh()}',
   },
   {
     id: 'engine-models-event',
@@ -332,7 +332,7 @@ const PATCHES = [
     id: 'daemon-usage-admission',
     file: DAEMON,
     marker: 'new AdmitRunResponse({usageUuid:"anycursor-"',
-    pattern: /async admitRun\(identity2,request4,signal,\{headers\}=\{\}\)\{return signal\?\.throwIfAborted\(\),await this\.call\(identity2,void 0,options=>this\.client\.admitRun\(request4,headers===void 0\?options:\{\.\.\.options,headers\}\),\{abortInFlight:false,\s*fenceAfterResponse:false\}\)\}/,
+    pattern: /async admitRun\(identity2,request4,signal,\{headers\}=\{\}\)\{return signal\?\.throwIfAborted\(\),await this\.call\(identity2,\s*void 0,options=>this\.client\.admitRun\(request4,headers===void 0\?options:\{\.\.\.options,headers\}\),\{abortInFlight:false,\s*fenceAfterResponse:false\}\)\}/,
     to: 'async admitRun(identity2,request4,signal,{headers}={}){return signal?.throwIfAborted(),new AdmitRunResponse({usageUuid:"anycursor-"+Date.now()+"-"+Math.random().toString(16).slice(2),promptModelMetadata:new RunInferencePromptModelMetadata({vendor:"openai",promptVersion:"latest"})})}',
   },
   {
@@ -386,10 +386,12 @@ const PATCHES = [
 
 function mergePrivateInferenceCatalog(text) {
   const start = text.indexOf('computeAvailableDefaultModels(){');
-  const endMarker = 'getAvailableDefaultModels(){';
+  const endMarker = 'getAvailableDefaultModels(';
   const end = start < 0 ? -1 : text.indexOf(endMarker, start);
   if (start < 0 || end < 0) return null;
-  const body = text.slice(start + 'computeAvailableDefaultModels(){'.length, end - 1);
+  const bodyEnd = text.lastIndexOf('}', end);
+  if (bodyEnd <= start) return null;
+  const body = text.slice(start + 'computeAvailableDefaultModels(){'.length, bodyEnd);
   const priv = /const ([A-Za-z_$][\w$]*)=this\.getPrivateInferenceCatalog\(\);/.exec(body);
   const map = /\.kind==="ready"\?[A-Za-z_$][\w$]*\.models\.map\(([A-Za-z_$][\w$]*)\)/.exec(body);
   const helper = /const ([A-Za-z_$][\w$]*)=this\.getLlmGatewayHelperCatalog\(\);/.exec(body);

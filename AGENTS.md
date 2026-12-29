@@ -1,7 +1,7 @@
 # Agent instructions — AnyCursor
 
 AnyCursor is a self-hosted model gateway and Grok Build (formerly Cursor) extension. The current
-release line is **0.7.14 “Pulse”** (Windows stable; Linux server packages alpha), adding live
+release line is **0.7.15 “Pulse”** (Windows stable; Linux server packages alpha), adding live
 provider/model catalog sync, original multi-color model icons, deep-link dashboard routes, motion
 polish and compatibility fixes for Grok Build 3.35.
 
